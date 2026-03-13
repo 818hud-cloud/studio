@@ -21,6 +21,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   const [isMounted, setIsMounted] = useState(false);
   const imagesCache = useRef<Map<number, HTMLImageElement>>(new Map());
 
+  // Prevent hydration errors by ensuring animations only run on client
   useEffect(() => {
     setIsMounted(true);
   }, []);
@@ -36,28 +37,29 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     restDelta: 0.001
   });
 
-  // Background animations for static images (Variant 1 and 3)
-  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.4]);
-  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "20%"]);
-  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.3)"]);
-  const textOpacity = useTransform(smoothProgress, [0, 0.2], [1, 0]);
-  const textY = useTransform(smoothProgress, [0, 0.2], [0, -100]);
+  // Background animations for static images
+  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.6]);
+  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "30%"]);
+  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.2)"]);
+  const textOpacity = useTransform(smoothProgress, [0, 0.15], [1, 0]);
+  const textY = useTransform(smoothProgress, [0, 0.15], [0, -50]);
 
-  // Frame calculation for sequence variants (Variant 2)
+  // Frame calculation for sequence variants
   const [currentFrame, setCurrentFrame] = useState(1);
   useEffect(() => {
-    if (!variant.sequencePattern || !variant.frameCount) return;
+    if (!isMounted || !variant.sequencePattern || !variant.frameCount) return;
     
     const unsubscribe = smoothProgress.on("change", (v) => {
-      const frame = Math.floor(v * (variant.frameCount! - 1)) + 1;
+      const frameCount = variant.frameCount || 24;
+      const frame = Math.max(1, Math.min(Math.floor(v * frameCount) + 1, frameCount));
       if (frame !== currentFrame) {
         setCurrentFrame(frame);
       }
     });
     return () => unsubscribe();
-  }, [smoothProgress, variant.sequencePattern, variant.frameCount, currentFrame]);
+  }, [smoothProgress, variant.sequencePattern, variant.frameCount, currentFrame, isMounted]);
 
-  // Draw logic for Canvas-based sequence variants
+  // Canvas drawing logic for sequences
   useEffect(() => {
     if (!isMounted || !variant.sequencePattern || !variant.frameCount) return;
     
@@ -118,7 +120,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 1 }}
+                transition={{ duration: 1.2, ease: "easeInOut" }}
                 style={{ 
                   scale: bgScale, 
                   y: bgY,
@@ -138,7 +140,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               </motion.div>
             </AnimatePresence>
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/20 to-transparent z-[1] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/30 to-transparent z-[1] pointer-events-none" />
         </div>
 
         <motion.div 
