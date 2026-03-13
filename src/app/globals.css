@@ -32,16 +32,18 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-black text-white antialiased selection:bg-white selection:text-black;
     font-family: 'PT Sans', sans-serif;
   }
   h1, h2, h3, h4, h5, h6 {
+    @apply text-white;
     font-family: 'Playfair Display', serif;
   }
 }
 
 html {
   scroll-behavior: smooth;
+  @apply bg-black;
 }
 
 body {
@@ -49,11 +51,7 @@ body {
 }
 
 .text-glow {
-  text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
-}
-
-::selection {
-  @apply bg-white text-black;
+  text-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
 }
 
 .will-change-transform {
