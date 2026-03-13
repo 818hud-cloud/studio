@@ -24,7 +24,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     const handleScroll = () => {
       const scrollY = window.scrollY;
       const windowHeight = window.innerHeight;
-      const totalScrollDistance = windowHeight * 3; // The parallax container is 400vh
+      const totalScrollDistance = windowHeight * 3; 
       const progress = Math.min(Math.max(scrollY / totalScrollDistance, 0), 1);
       setScrollProgress(progress);
     };
@@ -39,7 +39,6 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     return Math.floor(scrollProgress * (variant.frameCount - 1)) + 1;
   }, [scrollProgress, variant.frameCount]);
 
-  // Preload frames for sequence-based variants
   useEffect(() => {
     if (!variant.sequencePattern || !variant.frameCount) return;
     const preloadBuffer = 15;
@@ -53,7 +52,6 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     }
   }, [currentFrameIndex, variant]);
 
-  // Canvas drawing for sequence-based variants
   useEffect(() => {
     if (!variant.sequencePattern) return;
     const canvas = canvasRef.current;
@@ -86,8 +84,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   return (
     <div ref={containerRef} className="parallax-container relative">
       <div className="parallax-hero flex items-center px-8 md:px-24">
-        {/* Background Layer */}
-        <div className="absolute inset-0 z-0 overflow-hidden bg-black">
+        <div className="absolute inset-0 z-0 overflow-hidden bg-background">
           {variant.sequencePattern ? (
             <canvas 
               ref={canvasRef} 
@@ -101,29 +98,30 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
             />
           ) : (
             <motion.div 
+              key={variant.backgroundImage}
               className="absolute inset-0 w-full h-full"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1 }}
               style={{
-                scale: 1 + (scrollProgress * 0.15), // Smooth zoom
-                y: scrollProgress * 100, // Parallax vertical shift
-                opacity: 1 - (scrollProgress * 0.3), // Subtler fade
+                scale: 1 + (scrollProgress * 0.2),
+                y: scrollProgress * 50,
               }}
             >
               <Image 
                 src={variant.backgroundImage!} 
                 alt={variant.name}
                 fill
-                className="object-cover transition-opacity duration-1000"
+                className="object-cover"
                 priority
                 unoptimized
                 sizes="100vw"
               />
             </motion.div>
           )}
-          {/* Ambient overlay - ensuring it doesn't wash out the image entirely */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-transparent z-[1] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent z-[1] pointer-events-none" />
         </div>
 
-        {/* Text Overlay */}
         <div className="relative z-10 max-w-xl">
           <AnimatePresence mode="wait">
             <motion.div
@@ -144,15 +142,10 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button 
-                  className="rounded-full bg-primary text-primary-foreground font-body uppercase tracking-widest px-10 py-7 text-xs hover:scale-105 transition-transform"
-                >
+                <Button className="rounded-full bg-primary text-primary-foreground font-body uppercase tracking-widest px-10 py-7 text-xs hover:scale-105 transition-transform">
                   Shop Now
                 </Button>
-                <Button 
-                  variant="outline"
-                  className="rounded-full bg-transparent border-primary/20 text-primary font-body uppercase tracking-widest px-10 py-7 text-xs hover:bg-primary/5 transition-all"
-                >
+                <Button variant="outline" className="rounded-full bg-transparent border-primary/20 text-primary font-body uppercase tracking-widest px-10 py-7 text-xs hover:bg-primary/5 transition-all">
                   Learn More
                 </Button>
               </div>
@@ -160,7 +153,6 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
           </AnimatePresence>
         </div>
 
-        {/* Right Navigation Controls */}
         <div className="absolute right-8 md:right-12 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
           <div className="font-headline text-5xl md:text-7xl font-black mb-8 opacity-10 text-white">
             {variant.id}
@@ -187,21 +179,8 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               <span className="text-[9px] font-body uppercase tracking-[0.3em] text-muted-foreground">Next</span>
             </button>
           </div>
-          
-          {isLoadingVariant && (
-            <div className="mt-8 animate-spin rounded-full h-5 w-5 border-2 border-primary border-t-transparent" />
-          )}
         </div>
 
-        {/* Vertical Progress Bar */}
-        <div className="absolute left-8 bottom-1/4 h-32 w-px bg-white/10 hidden md:block">
-          <motion.div 
-            className="w-full bg-primary origin-top"
-            style={{ scaleY: scrollProgress }}
-          />
-        </div>
-
-        {/* Scroll Indicator */}
         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 opacity-40">
           <div className="w-px h-16 bg-gradient-to-b from-primary to-transparent animate-pulse" />
           <span className="text-[9px] uppercase tracking-[0.6em] font-body">Scroll To Explore</span>
