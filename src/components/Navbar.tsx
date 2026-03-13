@@ -18,7 +18,6 @@ const NAV_LINKS = [
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('');
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -38,17 +37,10 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-    document.documentElement.classList.toggle('dark', newTheme === 'dark');
-    document.documentElement.classList.toggle('light', newTheme === 'light');
-  };
-
   return (
     <nav className={cn(
       "fixed top-0 left-0 right-0 z-50 transition-all duration-500 py-6 px-8 md:px-12 flex items-center justify-between",
-      isScrolled ? "bg-black/95 backdrop-blur-xl py-4 border-b border-white/10" : "bg-transparent"
+      isScrolled ? "bg-black/95 backdrop-blur-xl py-4 border-b border-white/20" : "bg-transparent"
     )}>
       <div className="flex items-center gap-2">
         <Logo className="h-8 md:h-10 w-auto" />
@@ -60,25 +52,16 @@ export function Navbar() {
             key={link.label}
             href={link.href}
             className={cn(
-              "text-[10px] font-body uppercase tracking-[0.25em] transition-all hover:text-white hover:scale-105",
-              activeSection === link.href.substring(1) ? "text-white font-black" : "text-white/70"
+              "text-[11px] font-body uppercase tracking-[0.3em] transition-all hover:text-white hover:scale-110",
+              activeSection === link.href.substring(1) ? "text-white font-black" : "text-white font-bold opacity-70"
             )}
           >
             {link.label}
           </a>
         ))}
-        
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          onClick={toggleTheme}
-          className="rounded-full hover:bg-white/10 text-white"
-        >
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </Button>
       </div>
 
-      <Button variant="outline" className="md:hidden rounded-full px-4 text-xs tracking-widest uppercase border-white/20 text-white hover:bg-white/10">
+      <Button variant="outline" className="md:hidden rounded-full px-4 text-xs tracking-widest uppercase border-white/40 text-white hover:bg-white/10">
         Menu
       </Button>
     </nav>

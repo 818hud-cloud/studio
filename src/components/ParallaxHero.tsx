@@ -28,21 +28,23 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 80,
-    damping: 25,
+    stiffness: 100,
+    damping: 30,
     restDelta: 0.001
   });
 
   // Pure Cinematic Scale (Grow) effect - Hardware Accelerated
-  const scale = useTransform(smoothProgress, [0, 1], [1, 1.3]);
-  const y = useTransform(smoothProgress, [0, 1], ["0%", "8%"]);
-  const brightness = useTransform(smoothProgress, [0, 1], ["brightness(100%)", "brightness(40%)"]);
+  // We stop the "loop" feel by tying the scale and position strictly to scroll
+  const scale = useTransform(smoothProgress, [0, 1], [1, 1.4]);
+  const y = useTransform(smoothProgress, [0, 1], ["0%", "10%"]);
+  const opacity = useTransform(smoothProgress, [0, 0.8], [1, 0.3]);
+  const textY = useTransform(smoothProgress, [0, 1], [0, -50]);
 
   return (
     <div ref={containerRef} className="relative w-full h-[180vh] bg-black">
       <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
         
-        {/* Looping Background Layer - Hardware Accelerated Scales */}
+        {/* Background Layer - High Performance Scale/Pan */}
         <div className="absolute inset-0 z-0">
           <AnimatePresence mode="wait">
             <motion.div 
@@ -51,14 +53,14 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 1, ease: "easeInOut" }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
             >
               <motion.div 
                 className="w-full h-full will-change-transform"
                 style={{ 
                   scale: mounted ? scale : 1, 
                   y: mounted ? y : "0%",
-                  filter: mounted ? brightness : "brightness(100%)"
+                  opacity: mounted ? opacity : 1
                 }}
               >
                 <Image 
@@ -66,34 +68,52 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
                   alt={variant.name}
                   fill
                   priority
-                  unoptimized
+                  unoptimized // Crucial for WebP performance with transforms
                   className="object-cover"
                 />
               </motion.div>
             </motion.div>
           </AnimatePresence>
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/30 z-[1] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/20 z-[1] pointer-events-none" />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40 z-[1] pointer-events-none" />
         </div>
 
         {/* Dynamic Content Layer - Vibrant High-Contrast White */}
         <div className="relative z-10 w-full px-8 md:px-24 flex items-center justify-between">
-          <motion.div className="max-w-xl md:max-w-3xl">
-            <h1 className="font-headline text-8xl md:text-[13rem] font-black uppercase tracking-tighter leading-[0.85] mb-6 text-white drop-shadow-2xl">
+          <motion.div 
+            style={{ y: mounted ? textY : 0 }}
+            className="max-w-xl md:max-w-3xl"
+          >
+            <motion.h1 
+              initial={{ x: -50, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.2, duration: 0.8 }}
+              className="font-headline text-8xl md:text-[13rem] font-black uppercase tracking-tighter leading-[0.85] mb-6 text-white drop-shadow-2xl"
+            >
               {variant.name}
-            </h1>
-            <h2 className="font-body text-3xl md:text-6xl font-light italic text-white mb-10 opacity-100">
+            </motion.h1>
+            <motion.h2 
+              initial={{ x: -30, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.4, duration: 0.8 }}
+              className="font-body text-3xl md:text-6xl font-light italic text-white mb-10 drop-shadow-md"
+            >
               {variant.subtitle}
-            </h2>
-            <p className="font-body text-xl md:text-2xl text-white leading-relaxed mb-14 max-w-xl drop-shadow-lg font-medium opacity-100">
+            </motion.h2>
+            <motion.p 
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6, duration: 0.8 }}
+              className="font-body text-xl md:text-2xl text-white leading-relaxed mb-14 max-w-xl drop-shadow-lg font-bold"
+            >
               {variant.description}
-            </p>
+            </motion.p>
 
             <div className="flex flex-col sm:flex-row gap-8">
               <Button className="rounded-full bg-white text-black font-body uppercase tracking-[0.5em] px-16 py-9 text-xs font-black hover:scale-105 transition-all shadow-white/20 shadow-2xl">
                 Shop Now
               </Button>
-              <Button variant="outline" className="rounded-full bg-transparent border-white text-white font-body uppercase tracking-[0.5em] px-16 py-9 text-xs font-black hover:bg-white/10 transition-all">
+              <Button variant="outline" className="rounded-full bg-transparent border-white text-white font-body uppercase tracking-[0.5em] px-16 py-9 text-xs font-black hover:bg-white/10 transition-all border-2">
                 The Story
               </Button>
             </div>
@@ -101,7 +121,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
 
           {/* Persistent Navigation Controls */}
           <div className="absolute right-12 md:right-24 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-16">
-            <div className="font-headline text-8xl md:text-[12rem] font-black opacity-10 text-white select-none pointer-events-none">
+            <div className="font-headline text-8xl md:text-[12rem] font-black opacity-20 text-white select-none pointer-events-none">
               {variant.id}
             </div>
             
@@ -109,19 +129,19 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               <button 
                 onClick={onPrev}
                 disabled={isLoadingVariant}
-                className="group p-5 rounded-full border border-white/40 hover:border-white hover:bg-white/10 transition-all disabled:opacity-30"
+                className="group p-5 rounded-full border-2 border-white hover:bg-white hover:text-black transition-all disabled:opacity-30"
               >
-                <ChevronUp className="w-8 h-8 text-white group-hover:-translate-y-1 transition-transform" />
+                <ChevronUp className="w-8 h-8 text-white group-hover:text-black transition-colors" />
               </button>
               
-              <div className="w-[2px] h-20 bg-gradient-to-b from-transparent via-white/50 to-transparent mx-auto" />
+              <div className="w-[2px] h-20 bg-white mx-auto" />
               
               <button 
                 onClick={onNext}
                 disabled={isLoadingVariant}
-                className="group p-5 rounded-full border border-white/40 hover:border-white hover:bg-white/10 transition-all disabled:opacity-30"
+                className="group p-5 rounded-full border-2 border-white hover:bg-white hover:text-black transition-all disabled:opacity-30"
               >
-                <ChevronDown className="w-8 h-8 text-white group-hover:translate-y-1 transition-transform" />
+                <ChevronDown className="w-8 h-8 text-white group-hover:text-black transition-colors" />
               </button>
             </div>
           </div>
@@ -129,7 +149,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
 
         {/* Persistent Scroll Call-to-Action */}
         <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-8 z-20">
-          <div className="w-[1px] h-24 bg-gradient-to-b from-white via-white to-transparent animate-pulse" />
+          <div className="w-[1px] h-24 bg-white animate-pulse" />
           <span className="text-[10px] uppercase tracking-[1.2em] text-white font-black drop-shadow-lg">Scroll To Explore</span>
         </div>
       </div>

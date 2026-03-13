@@ -3,33 +3,34 @@ import React from 'react';
 export function Logo({ className = "h-8 w-auto" }: { className?: string }) {
   return (
     <svg 
-      viewBox="0 0 300 80" 
+      viewBox="0 0 400 100" 
       fill="none" 
       xmlns="http://www.w3.org/2000/svg" 
       className={className}
       aria-label="Man Kup Logo"
     >
       <path 
-        d="M20 20L40 60L60 20M60 20H80V60M40 60H20" 
+        d="M20 20L50 80L80 20M80 20H110V80M50 80H20" 
         stroke="white" 
-        strokeWidth="6" 
-        strokeLinecap="square"
+        strokeWidth="8" 
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
       <text 
-        x="95" 
-        y="55" 
+        x="130" 
+        y="65" 
         fill="white" 
         style={{ 
           fontFamily: 'Inter, sans-serif', 
           fontWeight: 900, 
-          fontSize: '32px', 
-          letterSpacing: '0.1em',
+          fontSize: '44px', 
+          letterSpacing: '0.15em',
           textTransform: 'uppercase' 
         }}
       >
-        Man Kup
+        MAN KUP
       </text>
-      <rect x="95" y="62" width="180" height="2" fill="white" fillOpacity="0.3" />
+      <rect x="130" y="75" width="240" height="3" fill="white" />
     </svg>
   );
 }

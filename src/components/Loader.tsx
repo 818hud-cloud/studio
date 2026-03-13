@@ -25,15 +25,15 @@ export function Loader({ onFinish }: { onFinish: () => void }) {
   return (
     <div className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center p-8 transition-opacity duration-1000">
       <div className="mb-12 text-center flex flex-col items-center">
-        <Logo className="h-16 md:h-20 w-auto mb-8 animate-pulse" />
-        <p className="text-white font-body tracking-[0.4em] text-[10px] uppercase font-bold">Engineering the Future</p>
+        <Logo className="h-20 md:h-24 w-auto mb-8 animate-pulse" />
+        <p className="text-white font-body tracking-[0.5em] text-[12px] uppercase font-black">Engineering the Future</p>
       </div>
       
       <div className="w-full max-w-sm space-y-4">
-        <Progress value={progress} className="h-[2px] bg-white/10" />
-        <div className="flex justify-between text-[10px] font-body uppercase tracking-[0.2em] text-white/50">
-          <span>Initializing</span>
-          <span className="text-white font-bold">{progress}%</span>
+        <Progress value={progress} className="h-[3px] bg-white/20" />
+        <div className="flex justify-between text-[11px] font-body uppercase tracking-[0.3em] text-white">
+          <span className="font-bold">Initializing</span>
+          <span className="font-black">{progress}%</span>
         </div>
       </div>
     </div>
