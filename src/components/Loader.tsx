@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Progress } from "@/components/ui/progress";
+import Image from 'next/image';
 
 export function Loader({ onFinish }: { onFinish: () => void }) {
   const [progress, setProgress] = useState(0);
@@ -23,9 +24,16 @@ export function Loader({ onFinish }: { onFinish: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[100] bg-background flex flex-col items-center justify-center p-8 transition-opacity duration-1000">
-      <div className="mb-12 text-center">
-        <h1 className="font-headline text-5xl font-black tracking-tighter uppercase mb-2">Man Kup</h1>
-        <p className="text-accent font-body tracking-widest text-sm uppercase">Engineering the Future</p>
+      <div className="mb-12 text-center flex flex-col items-center">
+        <Image 
+          src="https://i.ibb.co/996kPH9N/Whisk-imz5umnhdjykz2m10ymmjwotgtmwqtl2izyx0co.png" 
+          alt="Man Kup Logo" 
+          width={280} 
+          height={80} 
+          className="h-16 w-auto object-contain mb-6 brightness-0 invert" 
+          priority
+        />
+        <p className="text-accent font-body tracking-widest text-[10px] uppercase">Engineering the Future</p>
       </div>
       
       <div className="w-full max-w-md space-y-4">

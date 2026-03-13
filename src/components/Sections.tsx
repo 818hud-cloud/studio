@@ -137,7 +137,13 @@ export function Footer() {
     <footer className="bg-card py-24 px-12 md:px-24">
       <div className="grid md:grid-cols-4 gap-16 mb-24">
         <div className="md:col-span-1">
-          <h3 className="font-headline text-3xl font-black uppercase tracking-tighter mb-8">Man Kup</h3>
+          <Image 
+            src="https://i.ibb.co/996kPH9N/Whisk-imz5umnhdjykz2m10ymmjwotgtmwqtl2izyx0co.png" 
+            alt="Man Kup Logo" 
+            width={160} 
+            height={50} 
+            className="h-10 w-auto object-contain mb-8 brightness-0 invert" 
+          />
           <p className="font-body text-sm text-muted-foreground leading-relaxed max-w-xs">
             Premium vessels for the modern individual. Designed in California. Engineered for the world.
           </p>

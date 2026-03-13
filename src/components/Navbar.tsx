@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { cn } from "@/lib/utils";
 import { Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Image from 'next/image';
 
 const NAV_LINKS = [
   { label: 'Man Kups', href: '#man-kups' },
@@ -51,7 +52,14 @@ export function Navbar() {
       isScrolled ? "bg-background/80 backdrop-blur-md py-4 border-b border-border/50" : "bg-transparent"
     )}>
       <div className="flex items-center gap-2">
-        <span className="font-headline text-2xl font-black tracking-tighter uppercase">Man Kup</span>
+        <Image 
+          src="https://i.ibb.co/996kPH9N/Whisk-imz5umnhdjykz2m10ymmjwotgtmwqtl2izyx0co.png" 
+          alt="Man Kup Logo" 
+          width={140} 
+          height={40} 
+          className="h-8 w-auto object-contain brightness-0 invert" 
+          priority
+        />
       </div>
 
       <div className="hidden md:flex items-center gap-8">
