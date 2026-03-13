@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CupVariant } from '@/lib/variants';
 import { Button } from '@/components/ui/button';
 import { ChevronUp, ChevronDown } from 'lucide-react';
@@ -20,25 +20,25 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   const [isMounted, setIsMounted] = useState(false);
   const imagesCache = useRef<Map<number, HTMLImageElement>>(new Map());
 
-  // Framer Motion Scroll tracking
+  // Framer Motion Scroll tracking - explicitly tracking the container
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"]
   });
 
-  // Smoothed progress for canvas/frames
+  // Smoothed progress for cinematic feel
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 100,
     damping: 30,
     restDelta: 0.001
   });
 
-  // Transform effects for static background
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.3]);
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
-  const bgBrightness = useTransform(scrollYProgress, [0, 0.8], ["brightness(1)", "brightness(0.3)"]);
+  // Dramatic transform effects for static backgrounds
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.1, 1.6]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
+  const bgBrightness = useTransform(scrollYProgress, [0, 0.8], ["brightness(1)", "brightness(0.2)"]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
-  const textY = useTransform(scrollYProgress, [0, 0.3], [0, -50]);
+  const textY = useTransform(scrollYProgress, [0, 0.3], [0, -100]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -55,7 +55,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     });
   }, [smoothProgress, variant.frameCount]);
 
-  // Preload and Draw logic for Canvas
+  // Preload and Draw logic for Canvas-based variants
   useEffect(() => {
     if (!isMounted || !variant.sequencePattern || !variant.frameCount) return;
     
@@ -87,10 +87,11 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     drawFrame(currentFrame);
   }, [variant, currentFrame, isMounted]);
 
-  if (!isMounted) return <div className="min-h-screen bg-background" />;
+  // Prevent flash by staying hidden until mounted
+  const opacityClass = isMounted ? "opacity-100" : "opacity-0";
 
   return (
-    <div ref={containerRef} className="parallax-container relative">
+    <div ref={containerRef} className={`parallax-container relative transition-opacity duration-700 ${opacityClass}`}>
       <div className="parallax-hero flex items-center px-8 md:px-24">
         <div className="absolute inset-0 z-0 overflow-hidden bg-neutral-950">
           {variant.sequencePattern ? (
@@ -110,10 +111,10 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               <motion.div 
                 key={variant.backgroundImage}
                 className="absolute inset-0 w-full h-full"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                initial={{ opacity: 0, scale: 1.2 }}
+                animate={{ opacity: 1, scale: 1.1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 1 }}
+                transition={{ duration: 1.5, ease: "easeOut" }}
                 style={{ 
                   scale: bgScale, 
                   y: bgY,
@@ -133,7 +134,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               </motion.div>
             </AnimatePresence>
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/20 to-transparent z-[1] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/30 to-transparent z-[1] pointer-events-none" />
         </div>
 
         <motion.div 
@@ -142,9 +143,9 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
         >
           <motion.div
             key={variant.id}
-            initial={{ opacity: 0, x: -30 }}
+            initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
           >
             <h1 className="font-headline text-7xl md:text-9xl font-black uppercase tracking-tighter leading-none mb-2 text-white">
               {variant.name}
@@ -168,7 +169,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
         </motion.div>
 
         <div className="absolute right-8 md:right-12 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
-          <div className="font-headline text-5xl md:text-7xl font-black mb-8 opacity-10 text-white">
+          <div className="font-headline text-5xl md:text-7xl font-black mb-8 opacity-10 text-white select-none">
             {variant.id}
           </div>
           
@@ -200,7 +201,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
           style={{ opacity: textOpacity }}
         >
           <div className="w-px h-16 bg-gradient-to-b from-primary to-transparent animate-pulse" />
-          <span className="text-[9px] uppercase tracking-[0.6em] font-body">Scroll To Explore</span>
+          <span className="text-[9px] uppercase tracking-[0.6em] font-body text-white/50">Scroll To Explore</span>
         </motion.div>
       </div>
     </div>
