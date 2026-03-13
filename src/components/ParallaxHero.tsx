@@ -21,7 +21,6 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   const [isMounted, setIsMounted] = useState(false);
   const imagesCache = useRef<Map<number, HTMLImageElement>>(new Map());
 
-  // Wait for mounting to avoid hydration errors with useScroll targets
   useEffect(() => {
     setIsMounted(true);
   }, []);
@@ -32,17 +31,17 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 80,
+    stiffness: 100,
     damping: 30,
     restDelta: 0.001
   });
 
   // Background animations for static images (Variant 1 and 3)
-  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.3]);
-  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "15%"]);
-  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.35)"]);
-  const textOpacity = useTransform(smoothProgress, [0, 0.25], [1, 0]);
-  const textY = useTransform(smoothProgress, [0, 0.25], [0, -60]);
+  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.4]);
+  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "20%"]);
+  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.3)"]);
+  const textOpacity = useTransform(smoothProgress, [0, 0.2], [1, 0]);
+  const textY = useTransform(smoothProgress, [0, 0.2], [0, -100]);
 
   // Frame calculation for sequence variants (Variant 2)
   const [currentFrame, setCurrentFrame] = useState(1);
