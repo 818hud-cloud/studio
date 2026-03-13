@@ -22,10 +22,11 @@ export default function Home() {
 
   const handlePrev = () => {
     setIsLoadingVariant(true);
+    // Short timeout to allow loader to appear before heavy image work starts
     setTimeout(() => {
       setVariantIndex((prev) => (prev === 0 ? VARIANTS.length - 1 : prev - 1));
       setIsLoadingVariant(false);
-    }, 400);
+    }, 100);
   };
 
   const handleNext = () => {
@@ -33,10 +34,11 @@ export default function Home() {
     setTimeout(() => {
       setVariantIndex((prev) => (prev === VARIANTS.length - 1 ? 0 : prev + 1));
       setIsLoadingVariant(false);
-    }, 400);
+    }, 100);
   };
 
-  if (!mounted) return null;
+  // Prevent hydration mismatch by returning null until mounted
+  if (!mounted) return <div className="bg-black min-h-screen" />;
 
   if (isInitialLoading) {
     return <Loader onFinish={() => setIsInitialLoading(false)} />;
@@ -46,6 +48,7 @@ export default function Home() {
     <main className="min-h-screen relative bg-black selection:bg-white selection:text-black">
       <Navbar />
       
+      {/* Scroll-tracked Scrubber Hero */}
       <ParallaxHero 
         variant={currentVariant} 
         onPrev={handlePrev} 
@@ -59,20 +62,20 @@ export default function Home() {
         <Reviews />
         <FAQ />
         
-        {/* Final CTA Section - High Contrast */}
-        <section className="py-48 px-12 md:px-24 text-center bg-black border-t border-white/10">
-          <h2 className="font-headline text-7xl md:text-9xl font-black uppercase tracking-tighter mb-12 text-white">
-            Join Genesis.
+        {/* High-Impact CTA */}
+        <section className="py-60 px-12 md:px-24 text-center bg-black border-t border-white/20">
+          <h2 className="font-headline text-8xl md:text-[12rem] font-black uppercase tracking-tighter mb-16 text-white text-glow">
+            Own the Future.
           </h2>
-          <p className="font-body text-2xl text-white max-w-3xl mx-auto mb-16 leading-relaxed font-black">
-            The future of premium vessels is here. Be the first to experience the culmination of strength, style, and engineering.
+          <p className="font-body text-2xl md:text-3xl text-white max-w-4xl mx-auto mb-24 leading-relaxed font-black opacity-90">
+            Genesis is just the beginning. The culmination of aerospace engineering and minimalist design is now within reach.
           </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-8">
-            <Button className="rounded-full px-20 py-10 text-sm font-black uppercase tracking-widest bg-white text-black hover:scale-105 transition-transform">
-              Pre-Order Now
+          <div className="flex flex-col sm:flex-row justify-center gap-10">
+            <Button className="rounded-full px-24 py-12 text-sm font-black uppercase tracking-[0.5em] bg-white text-black hover:scale-105 transition-transform shadow-[0_0_50px_rgba(255,255,255,0.3)]">
+              Pre-Order Genesis
             </Button>
-            <Button variant="outline" className="rounded-full px-20 py-10 text-sm font-black uppercase tracking-widest border-2 border-white text-white hover:bg-white/10">
-              Contact Sales
+            <Button variant="outline" className="rounded-full px-24 py-12 text-sm font-black uppercase tracking-[0.5em] border-2 border-white text-white hover:bg-white/10">
+              Join Newsletter
             </Button>
           </div>
         </section>
