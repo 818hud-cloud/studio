@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CupVariant } from '@/lib/variants';
 import { Button } from '@/components/ui/button';
 import { ChevronUp, ChevronDown, Loader2 } from 'lucide-react';
@@ -27,7 +27,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     setMounted(true);
   }, []);
 
-  // Initialize Scroll tracking only when mounted to avoid hydration errors
+  // Initialize Scroll tracking safely
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"]
@@ -39,7 +39,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     restDelta: 0.001
   });
 
-  // Preload logic - modeled after the "Perfect" Variant 3
+  // Preload logic - Modeled after the "Perfect" Variant 3
   useEffect(() => {
     if (!mounted) return;
 
@@ -47,12 +47,17 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     let loadedCount = 0;
     const totalFrames = variant.frames.length;
 
+    if (totalFrames === 0) {
+      setPreloading(false);
+      return;
+    }
+
     variant.frames.forEach((src) => {
       if (imagePool.current.has(src)) {
         loadedCount++;
         if (loadedCount === totalFrames) {
           setPreloading(false);
-          renderFrame(smoothProgress.get());
+          requestAnimationFrame(() => renderFrame(smoothProgress.get()));
         }
         return;
       }
@@ -64,8 +69,12 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
         loadedCount++;
         if (loadedCount === totalFrames) {
           setPreloading(false);
-          renderFrame(smoothProgress.get());
+          requestAnimationFrame(() => renderFrame(smoothProgress.get()));
         }
+      };
+      img.onerror = () => {
+        loadedCount++; // Still increment to avoid getting stuck
+        if (loadedCount === totalFrames) setPreloading(false);
       };
     });
   }, [variant, mounted]);
@@ -79,14 +88,17 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     const frameCount = variant.frames.length;
     if (frameCount === 0) return;
 
-    const frameIndex = Math.min(frameCount - 1, Math.floor(progress * frameCount));
+    // Map scroll progress to frame index
+    const frameIndex = Math.min(frameCount - 1, Math.max(0, Math.floor(progress * frameCount)));
+    
+    // Prevent redundant drawing
     if (frameIndex === lastDrawnFrameRef.current) return;
 
     const imgUrl = variant.frames[frameIndex];
     const img = imagePool.current.get(imgUrl);
 
     if (img) {
-      // Handle Responsive Sizing
+      // Ensure canvas size matches window
       const width = window.innerWidth;
       const height = window.innerHeight;
       if (canvas.width !== width || canvas.height !== height) {
@@ -110,7 +122,8 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
         dy = (canvas.height - dHeight) / 2;
       }
 
-      // Buffer Logic: Never clear if we have a frame to draw
+      // DO NOT clear rect here - this prevents the flicker!
+      // Draw directly over the previous frame
       ctx.drawImage(img, dx, dy, dWidth, dHeight);
       lastDrawnFrameRef.current = frameIndex;
     }
@@ -122,37 +135,37 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     return () => unsubscribe();
   }, [mounted, smoothProgress, variant]);
 
-  const textOpacity = useTransform(smoothProgress, [0, 0.2, 0.8, 1], [1, 1, 1, 0]);
-  const textY = useTransform(smoothProgress, [0, 1], [0, -100]);
+  const contentOpacity = useTransform(smoothProgress, [0, 0.1, 0.9, 1], [1, 1, 1, 0]);
+  const contentY = useTransform(smoothProgress, [0, 1], [0, -50]);
 
   return (
-    <div ref={containerRef} className="relative w-full h-[400vh] bg-black">
+    <div ref={containerRef} className="relative w-full h-[300vh] bg-black">
       <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
         
-        {/* Scrubber Canvas Layer */}
+        {/* Canvas Scrubber Layer */}
         <div className="absolute inset-0 z-0 bg-black">
           <canvas 
             ref={canvasRef} 
-            className="w-full h-full block object-cover"
+            className="w-full h-full block object-cover will-change-transform"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/40 z-[1]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/50 z-[1]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/30 z-[1]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/40 z-[1]" />
         </div>
 
-        {/* Loading Overlay for switches */}
+        {/* Global Loading Overlay */}
         {(preloading || isLoadingVariant) && (
-          <div className="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center transition-opacity duration-500">
-            <Loader2 className="w-12 h-12 text-white animate-spin mb-4" />
-            <span className="text-[10px] uppercase tracking-[0.5em] text-white font-black">Syncing Cinematic Sequence</span>
+          <div className="absolute inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center transition-opacity duration-700">
+            <Loader2 className="w-16 h-16 text-white animate-spin mb-6" />
+            <span className="text-[10px] uppercase tracking-[0.6em] text-white font-black animate-pulse">Preloading Cinematic Sequence</span>
           </div>
         )}
 
-        {/* High-Contrast Vibrant Content Layer */}
+        {/* Vibrant Typography Layer */}
         {mounted && (
-          <div className="relative z-10 w-full px-8 md:px-24 flex items-center justify-between">
+          <div className="relative z-10 w-full px-8 md:px-24 flex items-center justify-between pointer-events-none">
             <motion.div 
-              style={{ opacity: textOpacity, y: textY }}
-              className="max-w-2xl"
+              style={{ opacity: contentOpacity, y: contentY }}
+              className="max-w-2xl pointer-events-auto"
             >
               <motion.h1 
                 className="font-headline text-8xl md:text-[12rem] font-black uppercase tracking-tighter leading-[0.75] mb-8 text-white text-glow"
@@ -160,12 +173,12 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
                 {variant.name}
               </motion.h1>
               <motion.h2 
-                className="font-body text-4xl md:text-6xl font-light italic text-white/90 mb-10 tracking-tight"
+                className="font-body text-4xl md:text-6xl font-light italic text-white mb-10 tracking-tight"
               >
                 {variant.subtitle}
               </motion.h2>
               <motion.p 
-                className="font-body text-xl md:text-2xl text-white leading-relaxed mb-16 max-w-xl font-bold"
+                className="font-body text-xl md:text-2xl text-white leading-relaxed mb-16 max-w-xl font-bold opacity-100"
               >
                 {variant.description}
               </motion.p>
@@ -180,8 +193,8 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               </div>
             </motion.div>
 
-            {/* Cinematic Vertical Nav Strip */}
-            <div className="absolute right-8 md:right-16 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-16">
+            {/* Vertical Navigation Strip */}
+            <div className="absolute right-8 md:right-16 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-16 pointer-events-auto">
               <div className="font-headline text-[10rem] md:text-[16rem] font-black opacity-10 text-white select-none pointer-events-none">
                 {variant.id}
               </div>
@@ -190,17 +203,17 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
                 <button 
                   onClick={onPrev}
                   disabled={isLoadingVariant || preloading}
-                  className="group p-5 rounded-full border-2 border-white hover:bg-white hover:text-black transition-all disabled:opacity-20 shadow-[0_0_30px_rgba(255,255,255,0.15)]"
+                  className="group p-5 rounded-full border-2 border-white text-white hover:bg-white hover:text-black transition-all disabled:opacity-20 shadow-[0_0_30px_rgba(255,255,255,0.15)]"
                 >
                   <ChevronUp className="w-10 h-10" />
                 </button>
                 
-                <div className="w-[2px] h-16 bg-white/20 mx-auto" />
+                <div className="w-[2px] h-16 bg-white/40 mx-auto" />
                 
                 <button 
                   onClick={onNext}
                   disabled={isLoadingVariant || preloading}
-                  className="group p-5 rounded-full border-2 border-white hover:bg-white hover:text-black transition-all disabled:opacity-20 shadow-[0_0_30px_rgba(255,255,255,0.15)]"
+                  className="group p-5 rounded-full border-2 border-white text-white hover:bg-white hover:text-black transition-all disabled:opacity-20 shadow-[0_0_30px_rgba(255,255,255,0.15)]"
                 >
                   <ChevronDown className="w-10 h-10" />
                 </button>
@@ -209,7 +222,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
           </div>
         )}
 
-        {/* Scroll Indicator */}
+        {/* Bottom Scroll Hint */}
         {mounted && (
           <div className="absolute bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-8 z-20 pointer-events-none">
             <div className="w-[2px] h-24 bg-gradient-to-b from-white to-transparent animate-pulse" />
