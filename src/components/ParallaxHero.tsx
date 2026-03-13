@@ -22,25 +22,25 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     setIsMounted(true);
   }, []);
 
-  // useScroll without a target ref to avoid hydration issues, 
-  // then we calculate the progress relative to the container in transforms
+  // Use a safer scroll tracking approach to avoid "Target ref defined but not hydrated" error
   const { scrollYProgress } = useScroll({
+    target: isMounted ? containerRef : undefined,
     offset: ["start start", "end start"]
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
+    stiffness: 80,
+    damping: 25,
     restDelta: 0.001
   });
 
-  // Cinematic Parallax Transforms
-  const bgScale = useTransform(smoothProgress, [0, 0.4], [1, 1.4]);
-  const bgY = useTransform(smoothProgress, [0, 0.4], ["0%", "20%"]);
-  const bgBrightness = useTransform(smoothProgress, [0, 0.4], ["brightness(1)", "brightness(0.3)"]);
+  // Dramatic Cinematic Transforms
+  const bgScale = useTransform(smoothProgress, [0, 0.5], [1, 1.3]);
+  const bgY = useTransform(smoothProgress, [0, 0.5], ["0%", "15%"]);
+  const bgBrightness = useTransform(smoothProgress, [0, 0.4], ["brightness(1)", "brightness(0.2)"]);
   
-  const textOpacity = useTransform(smoothProgress, [0, 0.1], [1, 0]);
-  const textY = useTransform(smoothProgress, [0, 0.1], [0, -50]);
+  const textOpacity = useTransform(smoothProgress, [0, 0.15], [1, 0]);
+  const textY = useTransform(smoothProgress, [0, 0.15], [0, -60]);
 
   return (
     <div ref={containerRef} className="parallax-container relative">
@@ -49,31 +49,29 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
         <div className="absolute inset-0 z-0 overflow-hidden bg-black">
           <AnimatePresence mode="wait">
             <motion.div 
-              key={variant.id + (variant.backgroundImage || "")}
+              key={variant.id}
               className="absolute inset-0 w-full h-full"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 1, ease: "easeInOut" }}
+              transition={{ duration: 1.2, ease: "easeInOut" }}
               style={{ 
                 scale: isMounted ? bgScale : 1, 
                 y: isMounted ? bgY : "0%",
                 filter: isMounted ? bgBrightness : "brightness(1)"
               }}
             >
-              {variant.backgroundImage && (
-                <Image 
-                  src={variant.backgroundImage} 
-                  alt={variant.name}
-                  fill
-                  priority
-                  unoptimized
-                  className="object-cover"
-                />
-              )}
+              <Image 
+                src={variant.backgroundImage} 
+                alt={variant.name}
+                fill
+                priority
+                unoptimized
+                className="object-cover"
+              />
             </motion.div>
           </AnimatePresence>
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/20 to-transparent z-[1] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/30 to-transparent z-[1] pointer-events-none" />
         </div>
 
         {/* Content Layer */}
@@ -86,9 +84,9 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
         >
           <motion.div
             key={variant.id}
-            initial={{ opacity: 0, x: -50 }}
+            initial={{ opacity: 0, x: -60 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            transition={{ duration: 1, ease: "easeOut" }}
           >
             <h1 className="font-headline text-7xl md:text-9xl font-black uppercase tracking-tighter leading-none mb-2 text-white">
               {variant.name}

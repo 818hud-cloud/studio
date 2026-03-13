@@ -15,9 +15,9 @@ export function Loader({ onFinish }: { onFinish: () => void }) {
           setTimeout(onFinish, 500);
           return 100;
         }
-        return prev + Math.floor(Math.random() * 10) + 1;
+        return prev + Math.floor(Math.random() * 12) + 2;
       });
-    }, 150);
+    }, 120);
 
     return () => clearInterval(interval);
   }, [onFinish]);
