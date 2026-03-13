@@ -23,7 +23,7 @@ export const VARIANTS: CupVariant[] = [
     name: 'MAN KUP',
     subtitle: 'Lakers',
     description: 'The perfect customizable Man Kup for the Laker fan. Show your loyalty with this championship-grade vessel.',
-    frameCount: 120,
+    frameCount: 24,
     sequencePattern: 'https://picsum.photos/seed/mankup-lakers-',
     accentColor: '#F2F2F2',
   },
@@ -32,7 +32,7 @@ export const VARIANTS: CupVariant[] = [
     name: 'SHE KUP',
     subtitle: 'She Kup Dodgers',
     description: 'The perfect customizable Man Kup for the ladies. Combining the rugged durability of a Man Kup with elegant style.',
-    frameCount: 120,
+    frameCount: 24,
     sequencePattern: 'https://picsum.photos/seed/shekup-dodgers-',
     accentColor: '#F2F2F2',
   }
