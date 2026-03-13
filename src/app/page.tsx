@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { ParallaxHero } from '@/components/ParallaxHero';
 import { Loader } from '@/components/Loader';
@@ -36,7 +36,7 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen relative">
+    <main className="min-h-screen relative bg-black">
       <Navbar />
       
       <ParallaxHero 
@@ -52,17 +52,19 @@ export default function Home() {
         <Reviews />
         <FAQ />
         
-        {/* Final CTA Section */}
-        <section className="py-32 px-12 md:px-24 text-center bg-background border-t border-border">
-          <h2 className="font-headline text-7xl md:text-9xl font-black uppercase tracking-tighter mb-12">Join Genesis.</h2>
-          <p className="font-body text-xl text-muted-foreground max-w-2xl mx-auto mb-16 leading-relaxed">
+        {/* Final CTA Section - High Contrast */}
+        <section className="py-32 px-12 md:px-24 text-center bg-black border-t border-white/5">
+          <h2 className="font-headline text-7xl md:text-9xl font-black uppercase tracking-tighter mb-12 text-white">
+            Join Genesis.
+          </h2>
+          <p className="font-body text-xl text-white/80 max-w-2xl mx-auto mb-16 leading-relaxed">
             The future of premium vessels is here. Be the first to experience the culmination of strength, style, and engineering.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-6">
-            <Button className="rounded-full px-16 py-8 text-sm uppercase tracking-widest bg-primary text-primary-foreground hover:scale-105 transition-transform">
+            <Button className="rounded-full px-16 py-8 text-sm uppercase tracking-widest bg-white text-black hover:scale-105 transition-transform">
               Pre-Order Now
             </Button>
-            <Button variant="outline" className="rounded-full px-16 py-8 text-sm uppercase tracking-widest border-primary/20 hover:bg-primary/5">
+            <Button variant="outline" className="rounded-full px-16 py-8 text-sm uppercase tracking-widest border-white/20 text-white hover:bg-white/10">
               Contact Sales
             </Button>
           </div>

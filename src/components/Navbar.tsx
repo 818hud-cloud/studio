@@ -48,7 +48,7 @@ export function Navbar() {
   return (
     <nav className={cn(
       "fixed top-0 left-0 right-0 z-50 transition-all duration-500 py-6 px-8 md:px-12 flex items-center justify-between",
-      isScrolled ? "bg-background/80 backdrop-blur-md py-4 border-b border-border/50" : "bg-transparent"
+      isScrolled ? "bg-black/90 backdrop-blur-md py-4 border-b border-white/10" : "bg-transparent"
     )}>
       <div className="flex items-center gap-2">
         <Image 
@@ -67,8 +67,8 @@ export function Navbar() {
             key={link.label}
             href={link.href}
             className={cn(
-              "text-xs font-body uppercase tracking-[0.2em] transition-colors hover:text-primary",
-              activeSection === link.href.substring(1) ? "text-primary font-bold" : "text-muted-foreground"
+              "text-[10px] font-body uppercase tracking-[0.2em] transition-colors hover:text-white",
+              activeSection === link.href.substring(1) ? "text-white font-bold" : "text-white/60"
             )}
           >
             {link.label}
@@ -79,13 +79,13 @@ export function Navbar() {
           variant="ghost" 
           size="icon" 
           onClick={toggleTheme}
-          className="rounded-full hover:bg-accent/20"
+          className="rounded-full hover:bg-white/10 text-white"
         >
           {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </Button>
       </div>
 
-      <Button variant="outline" className="md:hidden rounded-full px-4 text-xs tracking-widest uppercase">
+      <Button variant="outline" className="md:hidden rounded-full px-4 text-xs tracking-widest uppercase border-white/20 text-white hover:bg-white/10">
         Menu
       </Button>
     </nav>

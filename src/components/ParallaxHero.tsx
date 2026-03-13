@@ -22,34 +22,31 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     setMounted(true);
   }, []);
 
-  // Track scroll progress within the 300vh container
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"]
   });
 
-  // Smooth out the scroll input to prevent "glitchy" movement
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 60,
-    damping: 20,
+    stiffness: 100,
+    damping: 30,
     restDelta: 0.001
   });
 
-  // Grow/Scale effect: The background expands as you scroll
-  const scale = useTransform(smoothProgress, [0, 1], [1, 1.4]);
-  const y = useTransform(smoothProgress, [0, 1], ["0%", "15%"]);
-  const brightness = useTransform(smoothProgress, [0, 0.6], ["100%", "30%"]);
+  // Cinematic Grow effect
+  const scale = useTransform(smoothProgress, [0, 1], [1, 1.25]);
+  const y = useTransform(smoothProgress, [0, 1], ["0%", "5%"]);
+  const brightness = useTransform(smoothProgress, [0, 0.8], ["100%", "40%"]);
   
-  // Text transforms for cinematic disappearance
-  const textY = useTransform(smoothProgress, [0, 0.25], [0, -120]);
-  const textOpacity = useTransform(smoothProgress, [0, 0.2], [1, 0]);
+  // Text visibility - keep it prominent throughout the scroll
+  const textY = useTransform(smoothProgress, [0, 0.5], [0, -30]);
+  const textOpacity = useTransform(smoothProgress, [0, 0.5], [1, 0.9]);
 
   return (
-    <div ref={containerRef} className="relative w-full h-[300vh] bg-black">
-      {/* Sticky viewport for the actual animation */}
+    <div ref={containerRef} className="relative w-full h-[200vh] bg-black">
       <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
         
-        {/* Cinematic Background Layer */}
+        {/* Cinematic Looping Background Layer */}
         <div className="absolute inset-0 z-0">
           <AnimatePresence mode="wait">
             <motion.div 
@@ -58,7 +55,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.8, ease: "easeInOut" }}
+              transition={{ duration: 0.6 }}
             >
               <motion.div 
                 className="w-full h-full will-change-transform"
@@ -73,18 +70,17 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
                   alt={variant.name}
                   fill
                   priority
-                  unoptimized // Crucial for performance with animated WebPs during transforms
+                  unoptimized
                   className="object-cover"
                 />
               </motion.div>
             </motion.div>
           </AnimatePresence>
-          {/* Edge gradient for better contrast */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/20 z-[1] pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40 z-[1] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/20 z-[1] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/30 z-[1] pointer-events-none" />
         </div>
 
-        {/* Dynamic Content Layer */}
+        {/* Dynamic Content Layer - Vibrant White Text */}
         <div className="relative z-10 w-full px-8 md:px-24 flex items-center justify-between">
           <motion.div 
             style={{ y: mounted ? textY : 0, opacity: mounted ? textOpacity : 1 }}
@@ -94,18 +90,18 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               <h1 className="font-headline text-8xl md:text-[11rem] font-black uppercase tracking-tighter leading-none mb-4 text-white">
                 {variant.name}
               </h1>
-              <h2 className="font-body text-2xl md:text-5xl font-light italic text-accent mb-8">
+              <h2 className="font-body text-2xl md:text-5xl font-light italic text-white mb-8">
                 {variant.subtitle}
               </h2>
-              <p className="font-body text-lg md:text-xl text-muted-foreground leading-relaxed mb-12 max-w-md">
+              <p className="font-body text-lg md:text-xl text-white/90 leading-relaxed mb-12 max-w-md drop-shadow-md">
                 {variant.description}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-6">
-                <Button className="rounded-full bg-primary text-primary-foreground font-body uppercase tracking-[0.4em] px-14 py-8 text-[10px] hover:scale-105 transition-transform">
+                <Button className="rounded-full bg-white text-black font-body uppercase tracking-[0.4em] px-14 py-8 text-[10px] hover:scale-105 transition-transform">
                   Shop Now
                 </Button>
-                <Button variant="outline" className="rounded-full bg-transparent border-white/20 text-white font-body uppercase tracking-[0.4em] px-14 py-8 text-[10px] hover:bg-white/5 transition-all">
+                <Button variant="outline" className="rounded-full bg-transparent border-white/40 text-white font-body uppercase tracking-[0.4em] px-14 py-8 text-[10px] hover:bg-white/10 transition-all">
                   The Story
                 </Button>
               </div>
@@ -114,7 +110,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
 
           {/* Navigation Controls */}
           <div className="absolute right-12 md:right-24 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-12">
-            <div className="font-headline text-7xl md:text-9xl font-black opacity-[0.03] text-white select-none pointer-events-none">
+            <div className="font-headline text-7xl md:text-9xl font-black opacity-10 text-white select-none pointer-events-none">
               {variant.id}
             </div>
             
@@ -122,17 +118,17 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               <button 
                 onClick={onPrev}
                 disabled={isLoadingVariant}
-                className="group p-4 rounded-full border border-white/10 hover:border-white/40 hover:bg-white/5 transition-all disabled:opacity-30"
+                className="group p-4 rounded-full border border-white/20 hover:border-white/60 hover:bg-white/10 transition-all disabled:opacity-30"
               >
                 <ChevronUp className="w-6 h-6 text-white group-hover:-translate-y-1 transition-transform" />
               </button>
               
-              <div className="w-[1px] h-16 bg-gradient-to-b from-white/0 via-white/20 to-white/0 mx-auto" />
+              <div className="w-[1px] h-16 bg-gradient-to-b from-white/0 via-white/40 to-white/0 mx-auto" />
               
               <button 
                 onClick={onNext}
                 disabled={isLoadingVariant}
-                className="group p-4 rounded-full border border-white/10 hover:border-white/40 hover:bg-white/5 transition-all disabled:opacity-30"
+                className="group p-4 rounded-full border border-white/20 hover:border-white/60 hover:bg-white/10 transition-all disabled:opacity-30"
               >
                 <ChevronDown className="w-6 h-6 text-white group-hover:translate-y-1 transition-transform" />
               </button>
@@ -146,7 +142,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
           style={{ opacity: mounted ? textOpacity : 1 }}
         >
           <div className="w-[1px] h-20 bg-gradient-to-b from-white to-transparent animate-pulse" />
-          <span className="text-[10px] uppercase tracking-[1em] text-white/40 font-body">Scroll To Explore</span>
+          <span className="text-[10px] uppercase tracking-[1em] text-white/60 font-body">Scroll To Explore</span>
         </motion.div>
       </div>
     </div>
