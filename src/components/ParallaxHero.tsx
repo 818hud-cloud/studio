@@ -93,7 +93,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               ref={canvasRef} 
               width={1920} 
               height={1080}
-              className="w-full h-full transition-opacity duration-700 opacity-60 md:opacity-100"
+              className="w-full h-full transition-opacity duration-700"
               style={{
                 transform: `scale(${1 + scrollProgress * 0.1})`,
                 filter: `brightness(${1 - scrollProgress * 0.4})`
@@ -103,23 +103,24 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
             <motion.div 
               className="absolute inset-0 w-full h-full"
               style={{
-                scale: 1 + (scrollProgress * 0.2), // Zoom in as we scroll
-                y: scrollProgress * 150, // Parallax vertical shift
-                opacity: 1 - (scrollProgress * 0.5), // Fade out slightly
+                scale: 1 + (scrollProgress * 0.15), // Smooth zoom
+                y: scrollProgress * 100, // Parallax vertical shift
+                opacity: 1 - (scrollProgress * 0.3), // Subtler fade
               }}
             >
               <Image 
                 src={variant.backgroundImage!} 
                 alt={variant.name}
                 fill
-                className="object-cover opacity-60 md:opacity-100 transition-opacity duration-700"
+                className="object-cover transition-opacity duration-1000"
                 priority
+                unoptimized
                 sizes="100vw"
               />
             </motion.div>
           )}
-          {/* Ambient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/40 to-transparent z-[1]" />
+          {/* Ambient overlay - ensuring it doesn't wash out the image entirely */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-transparent z-[1] pointer-events-none" />
         </div>
 
         {/* Text Overlay */}
