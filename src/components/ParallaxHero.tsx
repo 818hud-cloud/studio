@@ -19,8 +19,10 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const imagesCache = useRef<Map<number, HTMLImageElement>>(new Map());
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
     const handleScroll = () => {
       const scrollY = window.scrollY;
       const windowHeight = window.innerHeight;
@@ -39,23 +41,21 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     return Math.floor(scrollProgress * (variant.frameCount - 1)) + 1;
   }, [scrollProgress, variant.frameCount]);
 
-  // Preload frames for sequences
   useEffect(() => {
-    if (!variant.sequencePattern || !variant.frameCount) return;
+    if (!isMounted || !variant.sequencePattern || !variant.frameCount) return;
     const preloadBuffer = 15;
     for (let i = -preloadBuffer; i <= preloadBuffer; i++) {
       const idx = currentFrameIndex + i;
       if (idx > 0 && idx <= variant.frameCount && !imagesCache.current.has(idx)) {
-        const img = new (window as any).Image();
+        const img = new window.Image();
         img.src = `${variant.sequencePattern}${idx}/1920/1080`;
         imagesCache.current.set(idx, img);
       }
     }
-  }, [currentFrameIndex, variant]);
+  }, [currentFrameIndex, variant, isMounted]);
 
-  // Draw sequence frames
   useEffect(() => {
-    if (!variant.sequencePattern) return;
+    if (!isMounted || !variant.sequencePattern) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -64,7 +64,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     const drawFrame = (frame: number) => {
       let img = imagesCache.current.get(frame);
       if (!img || !img.complete) {
-        img = new (window as any).Image();
+        img = new window.Image();
         img.src = `${variant.sequencePattern}${frame}/1920/1080`;
         img.onload = () => drawImageOnCanvas(ctx, img!, canvas);
       } else {
@@ -81,13 +81,14 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     };
 
     drawFrame(currentFrameIndex);
-  }, [variant, currentFrameIndex]);
+  }, [variant, currentFrameIndex, isMounted]);
+
+  if (!isMounted) return <div className="min-h-screen bg-background" />;
 
   return (
     <div ref={containerRef} className="parallax-container relative">
       <div className="parallax-hero flex items-center px-8 md:px-24">
-        {/* Background Layer */}
-        <div className="absolute inset-0 z-0 overflow-hidden bg-background">
+        <div className="absolute inset-0 z-0 overflow-hidden bg-neutral-950">
           {variant.sequencePattern ? (
             <canvas 
               ref={canvasRef} 
@@ -102,7 +103,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
           ) : (
             <AnimatePresence mode="wait">
               <motion.div 
-                key={variant.backgroundImage}
+                key={variant.backgroundImage || 'empty'}
                 className="absolute inset-0 w-full h-full"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -126,43 +127,37 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               </motion.div>
             </AnimatePresence>
           )}
-          {/* Cinematic Overlay Gradient */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent z-[1] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/20 to-transparent z-[1] pointer-events-none" />
         </div>
 
-        {/* Content Layer */}
         <div className="relative z-10 max-w-xl">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={variant.id}
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1 - scrollProgress, x: 0 }}
-              exit={{ opacity: 0, x: 30 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-            >
-              <h1 className="font-headline text-7xl md:text-9xl font-black uppercase tracking-tighter leading-none mb-2 text-white">
-                {variant.name}
-              </h1>
-              <h2 className="font-body text-2xl md:text-4xl font-light italic text-accent mb-6">
-                {variant.subtitle}
-              </h2>
-              <p className="font-body text-lg text-muted-foreground leading-relaxed mb-10 max-w-md">
-                {variant.description}
-              </p>
+          <motion.div
+            key={variant.id}
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1 - scrollProgress, x: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+          >
+            <h1 className="font-headline text-7xl md:text-9xl font-black uppercase tracking-tighter leading-none mb-2 text-white">
+              {variant.name}
+            </h1>
+            <h2 className="font-body text-2xl md:text-4xl font-light italic text-accent mb-6">
+              {variant.subtitle}
+            </h2>
+            <p className="font-body text-lg text-muted-foreground leading-relaxed mb-10 max-w-md">
+              {variant.description}
+            </p>
 
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button className="rounded-full bg-primary text-primary-foreground font-body uppercase tracking-widest px-10 py-7 text-xs hover:scale-105 transition-transform">
-                  Shop Now
-                </Button>
-                <Button variant="outline" className="rounded-full bg-transparent border-primary/20 text-primary font-body uppercase tracking-widest px-10 py-7 text-xs hover:bg-primary/5 transition-all">
-                  Learn More
-                </Button>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Button className="rounded-full bg-primary text-primary-foreground font-body uppercase tracking-widest px-10 py-7 text-xs hover:scale-105 transition-transform">
+                Shop Now
+              </Button>
+              <Button variant="outline" className="rounded-full bg-transparent border-primary/20 text-primary font-body uppercase tracking-widest px-10 py-7 text-xs hover:bg-primary/5 transition-all">
+                Learn More
+              </Button>
+            </div>
+          </motion.div>
         </div>
 
-        {/* Controls Layer */}
         <div className="absolute right-8 md:right-12 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
           <div className="font-headline text-5xl md:text-7xl font-black mb-8 opacity-10 text-white">
             {variant.id}
@@ -191,7 +186,6 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
           </div>
         </div>
 
-        {/* Scroll Indicator */}
         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 opacity-40">
           <div className="w-px h-16 bg-gradient-to-b from-primary to-transparent animate-pulse" />
           <span className="text-[9px] uppercase tracking-[0.6em] font-body">Scroll To Explore</span>
