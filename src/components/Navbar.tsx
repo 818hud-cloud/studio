@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { cn } from "@/lib/utils";
 import { Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Image from 'next/image';
+import { Logo } from '@/components/Logo';
 
 const NAV_LINKS = [
   { label: 'Man Kups', href: '#man-kups' },
@@ -48,17 +48,10 @@ export function Navbar() {
   return (
     <nav className={cn(
       "fixed top-0 left-0 right-0 z-50 transition-all duration-500 py-6 px-8 md:px-12 flex items-center justify-between",
-      isScrolled ? "bg-black/90 backdrop-blur-md py-4 border-b border-white/10" : "bg-transparent"
+      isScrolled ? "bg-black/95 backdrop-blur-xl py-4 border-b border-white/10" : "bg-transparent"
     )}>
       <div className="flex items-center gap-2">
-        <Image 
-          src="https://i.ibb.co/996kPH9N/Whisk-imz5umnhdjykz2m10ymmjwotgtmwqtl2izyx0co.png" 
-          alt="Man Kup Logo" 
-          width={140} 
-          height={40} 
-          className="h-8 w-auto object-contain brightness-0 invert" 
-          priority
-        />
+        <Logo className="h-8 md:h-10 w-auto" />
       </div>
 
       <div className="hidden md:flex items-center gap-8">
@@ -67,8 +60,8 @@ export function Navbar() {
             key={link.label}
             href={link.href}
             className={cn(
-              "text-[10px] font-body uppercase tracking-[0.2em] transition-colors hover:text-white",
-              activeSection === link.href.substring(1) ? "text-white font-bold" : "text-white/60"
+              "text-[10px] font-body uppercase tracking-[0.25em] transition-all hover:text-white hover:scale-105",
+              activeSection === link.href.substring(1) ? "text-white font-black" : "text-white/70"
             )}
           >
             {link.label}

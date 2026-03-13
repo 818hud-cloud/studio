@@ -28,25 +28,21 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
+    stiffness: 80,
+    damping: 25,
     restDelta: 0.001
   });
 
-  // Cinematic Grow effect
-  const scale = useTransform(smoothProgress, [0, 1], [1, 1.25]);
-  const y = useTransform(smoothProgress, [0, 1], ["0%", "5%"]);
-  const brightness = useTransform(smoothProgress, [0, 0.8], ["100%", "40%"]);
-  
-  // Text visibility - keep it prominent throughout the scroll
-  const textY = useTransform(smoothProgress, [0, 0.5], [0, -30]);
-  const textOpacity = useTransform(smoothProgress, [0, 0.5], [1, 0.9]);
+  // Pure Cinematic Scale (Grow) effect - Hardware Accelerated
+  const scale = useTransform(smoothProgress, [0, 1], [1, 1.3]);
+  const y = useTransform(smoothProgress, [0, 1], ["0%", "8%"]);
+  const brightness = useTransform(smoothProgress, [0, 1], ["brightness(100%)", "brightness(40%)"]);
 
   return (
-    <div ref={containerRef} className="relative w-full h-[200vh] bg-black">
+    <div ref={containerRef} className="relative w-full h-[180vh] bg-black">
       <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
         
-        {/* Cinematic Looping Background Layer */}
+        {/* Looping Background Layer - Hardware Accelerated Scales */}
         <div className="absolute inset-0 z-0">
           <AnimatePresence mode="wait">
             <motion.div 
@@ -55,14 +51,14 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 1, ease: "easeInOut" }}
             >
               <motion.div 
                 className="w-full h-full will-change-transform"
                 style={{ 
                   scale: mounted ? scale : 1, 
                   y: mounted ? y : "0%",
-                  filter: mounted ? `brightness(${brightness})` : "brightness(100%)"
+                  filter: mounted ? brightness : "brightness(100%)"
                 }}
               >
                 <Image 
@@ -76,74 +72,66 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
               </motion.div>
             </motion.div>
           </AnimatePresence>
-          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/20 z-[1] pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/30 z-[1] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/30 z-[1] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40 z-[1] pointer-events-none" />
         </div>
 
-        {/* Dynamic Content Layer - Vibrant White Text */}
+        {/* Dynamic Content Layer - Vibrant High-Contrast White */}
         <div className="relative z-10 w-full px-8 md:px-24 flex items-center justify-between">
-          <motion.div 
-            style={{ y: mounted ? textY : 0, opacity: mounted ? textOpacity : 1 }}
-            className="max-w-xl md:max-w-2xl pointer-events-none"
-          >
-            <div className="pointer-events-auto">
-              <h1 className="font-headline text-8xl md:text-[11rem] font-black uppercase tracking-tighter leading-none mb-4 text-white">
-                {variant.name}
-              </h1>
-              <h2 className="font-body text-2xl md:text-5xl font-light italic text-white mb-8">
-                {variant.subtitle}
-              </h2>
-              <p className="font-body text-lg md:text-xl text-white/90 leading-relaxed mb-12 max-w-md drop-shadow-md">
-                {variant.description}
-              </p>
+          <motion.div className="max-w-xl md:max-w-3xl">
+            <h1 className="font-headline text-8xl md:text-[13rem] font-black uppercase tracking-tighter leading-[0.85] mb-6 text-white drop-shadow-2xl">
+              {variant.name}
+            </h1>
+            <h2 className="font-body text-3xl md:text-6xl font-light italic text-white mb-10 opacity-100">
+              {variant.subtitle}
+            </h2>
+            <p className="font-body text-xl md:text-2xl text-white leading-relaxed mb-14 max-w-xl drop-shadow-lg font-medium opacity-100">
+              {variant.description}
+            </p>
 
-              <div className="flex flex-col sm:flex-row gap-6">
-                <Button className="rounded-full bg-white text-black font-body uppercase tracking-[0.4em] px-14 py-8 text-[10px] hover:scale-105 transition-transform">
-                  Shop Now
-                </Button>
-                <Button variant="outline" className="rounded-full bg-transparent border-white/40 text-white font-body uppercase tracking-[0.4em] px-14 py-8 text-[10px] hover:bg-white/10 transition-all">
-                  The Story
-                </Button>
-              </div>
+            <div className="flex flex-col sm:flex-row gap-8">
+              <Button className="rounded-full bg-white text-black font-body uppercase tracking-[0.5em] px-16 py-9 text-xs font-black hover:scale-105 transition-all shadow-white/20 shadow-2xl">
+                Shop Now
+              </Button>
+              <Button variant="outline" className="rounded-full bg-transparent border-white text-white font-body uppercase tracking-[0.5em] px-16 py-9 text-xs font-black hover:bg-white/10 transition-all">
+                The Story
+              </Button>
             </div>
           </motion.div>
 
-          {/* Navigation Controls */}
-          <div className="absolute right-12 md:right-24 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-12">
-            <div className="font-headline text-7xl md:text-9xl font-black opacity-10 text-white select-none pointer-events-none">
+          {/* Persistent Navigation Controls */}
+          <div className="absolute right-12 md:right-24 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-16">
+            <div className="font-headline text-8xl md:text-[12rem] font-black opacity-10 text-white select-none pointer-events-none">
               {variant.id}
             </div>
             
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-8">
               <button 
                 onClick={onPrev}
                 disabled={isLoadingVariant}
-                className="group p-4 rounded-full border border-white/20 hover:border-white/60 hover:bg-white/10 transition-all disabled:opacity-30"
+                className="group p-5 rounded-full border border-white/40 hover:border-white hover:bg-white/10 transition-all disabled:opacity-30"
               >
-                <ChevronUp className="w-6 h-6 text-white group-hover:-translate-y-1 transition-transform" />
+                <ChevronUp className="w-8 h-8 text-white group-hover:-translate-y-1 transition-transform" />
               </button>
               
-              <div className="w-[1px] h-16 bg-gradient-to-b from-white/0 via-white/40 to-white/0 mx-auto" />
+              <div className="w-[2px] h-20 bg-gradient-to-b from-transparent via-white/50 to-transparent mx-auto" />
               
               <button 
                 onClick={onNext}
                 disabled={isLoadingVariant}
-                className="group p-4 rounded-full border border-white/20 hover:border-white/60 hover:bg-white/10 transition-all disabled:opacity-30"
+                className="group p-5 rounded-full border border-white/40 hover:border-white hover:bg-white/10 transition-all disabled:opacity-30"
               >
-                <ChevronDown className="w-6 h-6 text-white group-hover:translate-y-1 transition-transform" />
+                <ChevronDown className="w-8 h-8 text-white group-hover:translate-y-1 transition-transform" />
               </button>
             </div>
           </div>
         </div>
 
-        {/* Animated Scroll Call-to-Action */}
-        <motion.div 
-          className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-6"
-          style={{ opacity: mounted ? textOpacity : 1 }}
-        >
-          <div className="w-[1px] h-20 bg-gradient-to-b from-white to-transparent animate-pulse" />
-          <span className="text-[10px] uppercase tracking-[1em] text-white/60 font-body">Scroll To Explore</span>
-        </motion.div>
+        {/* Persistent Scroll Call-to-Action */}
+        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-8 z-20">
+          <div className="w-[1px] h-24 bg-gradient-to-b from-white via-white to-transparent animate-pulse" />
+          <span className="text-[10px] uppercase tracking-[1.2em] text-white font-black drop-shadow-lg">Scroll To Explore</span>
+        </div>
       </div>
     </div>
   );
