@@ -3,8 +3,9 @@ export interface CupVariant {
   name: string;
   subtitle: string;
   description: string;
-  frameCount: number;
-  sequencePattern: string; // Pattern like 'https://example.com/frame_'
+  frameCount?: number;
+  sequencePattern?: string;
+  backgroundImage?: string;
   accentColor: string;
 }
 
@@ -14,8 +15,7 @@ export const VARIANTS: CupVariant[] = [
     name: 'MAN KUP',
     subtitle: 'Genesis',
     description: 'The very 1st Man Kup and the very first Kup of its kind. Engineering excellence meets bold design in every sip.',
-    frameCount: 120,
-    sequencePattern: 'https://picsum.photos/seed/mankup-genesis-',
+    backgroundImage: 'https://i.ibb.co/C5fBqXy/mankup.webp', // Direct WebP link derived from your provided ImgBB source
     accentColor: '#F2F2F2',
   },
   {

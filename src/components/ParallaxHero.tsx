@@ -5,6 +5,7 @@ import { CupVariant } from '@/lib/variants';
 import { Button } from '@/components/ui/button';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 
 interface ParallaxHeroProps {
   variant: CupVariant;
@@ -19,13 +20,10 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   const [scrollProgress, setScrollProgress] = useState(0);
   const imagesCache = useRef<Map<number, HTMLImageElement>>(new Map());
 
-  // Track scroll progress relative to the parallax container
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
       const windowHeight = window.innerHeight;
-      // The container is 400vh (parallax-container in globals.css)
-      // We want the sequence to play through over about 3x the window height
       const totalScrollDistance = windowHeight * 3;
       const progress = Math.min(Math.max(scrollY / totalScrollDistance, 0), 1);
       setScrollProgress(progress);
@@ -36,13 +34,13 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Determine which frame index to show
   const currentFrameIndex = useMemo(() => {
+    if (!variant.frameCount) return 0;
     return Math.floor(scrollProgress * (variant.frameCount - 1)) + 1;
   }, [scrollProgress, variant.frameCount]);
 
-  // Preload next/prev frames for smoothness
   useEffect(() => {
+    if (!variant.sequencePattern || !variant.frameCount) return;
     const preloadBuffer = 10;
     for (let i = -preloadBuffer; i <= preloadBuffer; i++) {
       const idx = currentFrameIndex + i;
@@ -54,8 +52,8 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     }
   }, [currentFrameIndex, variant]);
 
-  // Draw to canvas whenever the frame changes
   useEffect(() => {
+    if (!variant.sequencePattern) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -86,18 +84,37 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   return (
     <div ref={containerRef} className="parallax-container relative">
       <div className="parallax-hero flex items-center px-12 md:px-24">
-        {/* Background Canvas */}
-        <div className="absolute inset-0 z-0">
-          <canvas 
-            ref={canvasRef} 
-            width={1920} 
-            height={1080}
-            className="w-full h-full grayscale opacity-40 md:opacity-100"
-            style={{
-              transform: `scale(${1 + scrollProgress * 0.1})`,
-              filter: `brightness(${1 - scrollProgress * 0.3}) contrast(${1 + scrollProgress * 0.2})`
-            }}
-          />
+        {/* Background Layer */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          {variant.sequencePattern ? (
+            <canvas 
+              ref={canvasRef} 
+              width={1920} 
+              height={1080}
+              className="w-full h-full grayscale opacity-40 md:opacity-100 transition-opacity duration-700"
+              style={{
+                transform: `scale(${1 + scrollProgress * 0.1})`,
+                filter: `brightness(${1 - scrollProgress * 0.3}) contrast(${1 + scrollProgress * 0.2})`
+              }}
+            />
+          ) : (
+            <motion.div 
+              className="absolute inset-0 grayscale opacity-40 md:opacity-100"
+              style={{
+                scale: 1 + scrollProgress * 0.15,
+                y: scrollProgress * -100,
+                filter: `brightness(${1 - scrollProgress * 0.4}) contrast(${1 + scrollProgress * 0.2})`
+              }}
+            >
+              <Image 
+                src={variant.backgroundImage!} 
+                alt={variant.name}
+                fill
+                className="object-cover"
+                priority
+              />
+            </motion.div>
+          )}
         </div>
 
         {/* Text Overlay */}
