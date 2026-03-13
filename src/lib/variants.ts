@@ -23,8 +23,8 @@ export const VARIANTS: CupVariant[] = [
     name: 'MAN KUP',
     subtitle: 'Lakers',
     description: 'The perfect customizable Man Kup for the Laker fan. Show your loyalty with this championship-grade vessel.',
+    backgroundImage: 'https://i.ibb.co/CKFzW6GF/hf-20260312-001949-e19d1023-ec73-4aa9-b5c2-471a9ea53ce8-ezgif-com-video-to-webp-converter.webp',
     frameCount: 24,
-    sequencePattern: 'https://picsum.photos/seed/mankup-lakers-',
     accentColor: '#F2F2F2',
   },
   {

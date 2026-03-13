@@ -16,134 +16,73 @@ interface ParallaxHeroProps {
 
 export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: ParallaxHeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isMounted, setIsMounted] = useState(false);
-  const imagesCache = useRef<Map<number, HTMLImageElement>>(new Map());
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  // Initialize useScroll with target ref. 
-  // Framer Motion handles null refs during hydration if the ref is attached to the element correctly.
+  // useScroll without a target ref to avoid hydration issues, 
+  // then we calculate the progress relative to the container in transforms
   const { scrollYProgress } = useScroll({
-    target: containerRef,
     offset: ["start start", "end start"]
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 60,
+    stiffness: 100,
     damping: 30,
     restDelta: 0.001
   });
 
-  // Dramatic background animations for static images
-  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.4]);
-  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "20%"]);
-  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.2)"]);
+  // Cinematic Parallax Transforms
+  const bgScale = useTransform(smoothProgress, [0, 0.4], [1, 1.4]);
+  const bgY = useTransform(smoothProgress, [0, 0.4], ["0%", "20%"]);
+  const bgBrightness = useTransform(smoothProgress, [0, 0.4], ["brightness(1)", "brightness(0.3)"]);
   
-  const textOpacity = useTransform(smoothProgress, [0, 0.15], [1, 0]);
-  const textY = useTransform(smoothProgress, [0, 0.15], [0, -50]);
-
-  // Frame calculation for sequence variants
-  const [currentFrame, setCurrentFrame] = useState(1);
-  useEffect(() => {
-    if (!isMounted || !variant.sequencePattern) return;
-    
-    const unsubscribe = smoothProgress.on("change", (v) => {
-      const frameCount = variant.frameCount || 24;
-      const frame = Math.max(1, Math.min(Math.floor(v * frameCount) + 1, frameCount));
-      if (frame !== currentFrame) {
-        setCurrentFrame(frame);
-      }
-    });
-    return () => unsubscribe();
-  }, [smoothProgress, variant.sequencePattern, variant.frameCount, currentFrame, isMounted]);
-
-  // Canvas drawing logic for sequences
-  useEffect(() => {
-    if (!isMounted || !variant.sequencePattern) return;
-    
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const drawFrame = (frame: number) => {
-      let img = imagesCache.current.get(frame);
-      if (!img || !img.complete) {
-        img = new window.Image();
-        img.src = `${variant.sequencePattern}${frame}/1920/1080`;
-        img.onload = () => {
-          if (canvas) drawImageOnCanvas(ctx, img!, canvas);
-        };
-        imagesCache.current.set(frame, img);
-      } else {
-        drawImageOnCanvas(ctx, img, canvas);
-      }
-    };
-
-    const drawImageOnCanvas = (context: CanvasRenderingContext2D, image: HTMLImageElement, targetCanvas: HTMLCanvasElement) => {
-      context.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
-      const scale = Math.max(targetCanvas.width / image.width, targetCanvas.height / image.height);
-      const x = (targetCanvas.width / 2) - (image.width / 2) * scale;
-      const y = (targetCanvas.height / 2) - (image.height / 2) * scale;
-      context.drawImage(image, x, y, image.width * scale, image.height * scale);
-    };
-
-    drawFrame(currentFrame);
-  }, [variant, currentFrame, isMounted]);
+  const textOpacity = useTransform(smoothProgress, [0, 0.1], [1, 0]);
+  const textY = useTransform(smoothProgress, [0, 0.1], [0, -50]);
 
   return (
     <div ref={containerRef} className="parallax-container relative">
       <div className="parallax-hero flex items-center px-8 md:px-24">
+        {/* Background Layer */}
         <div className="absolute inset-0 z-0 overflow-hidden bg-black">
-          {variant.sequencePattern ? (
+          <AnimatePresence mode="wait">
             <motion.div 
-              className="w-full h-full"
-              style={{ filter: bgBrightness }}
+              key={variant.id + (variant.backgroundImage || "")}
+              className="absolute inset-0 w-full h-full"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1, ease: "easeInOut" }}
+              style={{ 
+                scale: isMounted ? bgScale : 1, 
+                y: isMounted ? bgY : "0%",
+                filter: isMounted ? bgBrightness : "brightness(1)"
+              }}
             >
-              <canvas 
-                ref={canvasRef} 
-                width={1920} 
-                height={1080}
-                className="w-full h-full object-cover"
-              />
+              {variant.backgroundImage && (
+                <Image 
+                  src={variant.backgroundImage} 
+                  alt={variant.name}
+                  fill
+                  priority
+                  unoptimized
+                  className="object-cover"
+                />
+              )}
             </motion.div>
-          ) : (
-            <AnimatePresence mode="wait">
-              <motion.div 
-                key={variant.backgroundImage}
-                className="absolute inset-0 w-full h-full"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 1.2, ease: "easeInOut" }}
-                style={{ 
-                  scale: isMounted ? bgScale : 1, 
-                  y: isMounted ? bgY : "0%",
-                  filter: isMounted ? bgBrightness : "brightness(1)"
-                }}
-              >
-                {variant.backgroundImage && (
-                  <Image 
-                    src={variant.backgroundImage} 
-                    alt={variant.name}
-                    fill
-                    priority
-                    unoptimized
-                    className="object-cover"
-                  />
-                )}
-              </motion.div>
-            </AnimatePresence>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/30 to-transparent z-[1] pointer-events-none" />
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/20 to-transparent z-[1] pointer-events-none" />
         </div>
 
+        {/* Content Layer */}
         <motion.div 
           className="relative z-10 max-w-xl"
-          style={{ opacity: isMounted ? textOpacity : 1, y: isMounted ? textY : 0 }}
+          style={{ 
+            opacity: isMounted ? textOpacity : 1, 
+            y: isMounted ? textY : 0 
+          }}
         >
           <motion.div
             key={variant.id}
@@ -172,6 +111,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
           </motion.div>
         </motion.div>
 
+        {/* UI Controls */}
         <div className="absolute right-8 md:right-12 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
           <div className="font-headline text-5xl md:text-7xl font-black mb-8 opacity-10 text-white select-none">
             {variant.id}
@@ -200,6 +140,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
           </div>
         </div>
 
+        {/* Scroll Indicator */}
         <motion.div 
           className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3"
           style={{ opacity: isMounted ? textOpacity : 1 }}
