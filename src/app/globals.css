@@ -57,7 +57,7 @@
 }
 
 .parallax-container {
-  height: 400vh; /* Control the scroll length of the parallax */
+  height: 300vh; /* Controlled height for predictable grow effect */
 }
 
 .parallax-hero {
@@ -65,6 +65,8 @@
   top: 0;
   height: 100vh;
   overflow: hidden;
+  /* Smoother rendering for background transforms */
+  transform: translateZ(0);
 }
 
 canvas {
