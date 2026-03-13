@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { CupVariant } from '@/lib/variants';
 import { Button } from '@/components/ui/button';
-import { ChevronUp, ChevronDown, ArrowRight } from 'lucide-react';
+import { ChevronUp, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface ParallaxHeroProps {
@@ -17,40 +17,71 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const imagesCache = useRef<Map<number, HTMLImageElement>>(new Map());
 
-  // In a real app, you would preload 240 images and draw them.
-  // Since we don't have the assets, we'll simulate the look with a single image
-  // and some scroll-based CSS transformations on the canvas element.
-  
+  // Track scroll progress relative to the parallax container
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
-      const height = containerRef.current?.offsetHeight || 1;
-      const progress = Math.min(Math.max(scrollY / (height * 3), 0), 1);
+      const windowHeight = window.innerHeight;
+      // The container is 400vh (parallax-container in globals.css)
+      // We want the sequence to play through over about 3x the window height
+      const totalScrollDistance = windowHeight * 3;
+      const progress = Math.min(Math.max(scrollY / totalScrollDistance, 0), 1);
       setScrollProgress(progress);
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Determine which frame index to show
+  const currentFrameIndex = useMemo(() => {
+    return Math.floor(scrollProgress * (variant.frameCount - 1)) + 1;
+  }, [scrollProgress, variant.frameCount]);
+
+  // Preload next/prev frames for smoothness
+  useEffect(() => {
+    const preloadBuffer = 10;
+    for (let i = -preloadBuffer; i <= preloadBuffer; i++) {
+      const idx = currentFrameIndex + i;
+      if (idx > 0 && idx <= variant.frameCount && !imagesCache.current.has(idx)) {
+        const img = new Image();
+        img.src = `${variant.sequencePattern}${idx}/1920/1080`;
+        imagesCache.current.set(idx, img);
+      }
+    }
+  }, [currentFrameIndex, variant]);
+
+  // Draw to canvas whenever the frame changes
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const img = new Image();
-    img.src = variant.sequenceUrl;
-    img.onload = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      // Center the image
-      const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
-      const x = (canvas.width / 2) - (img.width / 2) * scale;
-      const y = (canvas.height / 2) - (img.height / 2) * scale;
-      ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+    const drawFrame = (frame: number) => {
+      let img = imagesCache.current.get(frame);
+      if (!img || !img.complete) {
+        img = new Image();
+        img.src = `${variant.sequencePattern}${frame}/1920/1080`;
+        img.onload = () => drawImageOnCanvas(ctx, img!, canvas);
+      } else {
+        drawImageOnCanvas(ctx, img, canvas);
+      }
     };
-  }, [variant]);
+
+    const drawImageOnCanvas = (context: CanvasRenderingContext2D, image: HTMLImageElement, targetCanvas: HTMLCanvasElement) => {
+      context.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+      const scale = Math.max(targetCanvas.width / image.width, targetCanvas.height / image.height);
+      const x = (targetCanvas.width / 2) - (image.width / 2) * scale;
+      const y = (targetCanvas.height / 2) - (image.height / 2) * scale;
+      context.drawImage(image, x, y, image.width * scale, image.height * scale);
+    };
+
+    drawFrame(currentFrameIndex);
+  }, [variant, currentFrameIndex]);
 
   return (
     <div ref={containerRef} className="parallax-container relative">
@@ -63,8 +94,8 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
             height={1080}
             className="w-full h-full grayscale opacity-40 md:opacity-100"
             style={{
-              transform: `scale(${1 + scrollProgress * 0.2}) rotate(${scrollProgress * 5}deg)`,
-              filter: `brightness(${1 - scrollProgress * 0.5})`
+              transform: `scale(${1 + scrollProgress * 0.1})`,
+              filter: `brightness(${1 - scrollProgress * 0.3}) contrast(${1 + scrollProgress * 0.2})`
             }}
           />
         </div>
