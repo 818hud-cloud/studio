@@ -32,8 +32,7 @@ export const VARIANTS: CupVariant[] = [
     name: 'SHE KUP',
     subtitle: 'She Kup Dodgers',
     description: 'The perfect customizable Man Kup for the ladies. Combining the rugged durability of a Man Kup with elegant style.',
-    frameCount: 24,
-    sequencePattern: 'https://picsum.photos/seed/shekup-dodgers-',
+    backgroundImage: 'https://i.ibb.co/hFvyCczv/hf-20260312-001949-e19d1023-ec73-4aa9-b5c2-471a9ea53ce8-ezgif-com-video-to-webp-converter.webp',
     accentColor: '#F2F2F2',
   }
 ];

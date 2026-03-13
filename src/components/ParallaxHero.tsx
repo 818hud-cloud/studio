@@ -21,31 +21,28 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   const [isMounted, setIsMounted] = useState(false);
   const imagesCache = useRef<Map<number, HTMLImageElement>>(new Map());
 
-  // Framer Motion Scroll tracking
-  // We offset the target so the progress tracks exactly while the container is in view
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // UseScroll with safe initialization
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"]
   });
 
-  // Smoothed progress for cinematic feel
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 80,
-    damping: 25,
+    damping: 30,
     restDelta: 0.001
   });
 
-  // Dramatic transform effects for background visuals
-  // Increased scaling and movement for the static Genesis image
-  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.25]);
-  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "20%"]);
+  // Background animations for static images
+  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.3]);
+  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "15%"]);
   const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.3)"]);
   const textOpacity = useTransform(smoothProgress, [0, 0.3], [1, 0]);
   const textY = useTransform(smoothProgress, [0, 0.3], [0, -60]);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   // Frame calculation for sequence variants
   const [currentFrame, setCurrentFrame] = useState(1);
@@ -59,7 +56,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     return () => unsubscribe();
   }, [smoothProgress, variant.frameCount]);
 
-  // Preload and Draw logic for Canvas-based variants
+  // Draw logic for Canvas-based sequence variants
   useEffect(() => {
     if (!isMounted || !variant.sequencePattern || !variant.frameCount) return;
     
@@ -179,7 +176,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
             {variant.id}
           </div>
           
-          <div className="flex flex-col items-center gap-6 group">
+          <div className="flex flex-col items-center gap-6">
             <button 
               onClick={onPrev}
               disabled={isLoadingVariant}
