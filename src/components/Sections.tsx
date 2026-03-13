@@ -22,11 +22,11 @@ export function ProductAbout() {
           <div className="grid grid-cols-2 gap-16">
             <div className="border-l-2 border-white pl-8">
               <h4 className="font-headline text-5xl font-black mb-2 text-white">36H</h4>
-              <p className="text-[11px] text-white font-body uppercase tracking-[0.4em] font-black opacity-100">Cryo-Locked Cold</p>
+              <p className="text-[11px] text-white font-body uppercase tracking-[0.4em] font-black">Cryo-Locked Cold</p>
             </div>
             <div className="border-l-2 border-white pl-8">
               <h4 className="font-headline text-5xl font-black mb-2 text-white">12H</h4>
-              <p className="text-[11px] text-white font-body uppercase tracking-[0.4em] font-black opacity-100">Heat Retention</p>
+              <p className="text-[11px] text-white font-body uppercase tracking-[0.4em] font-black">Heat Retention</p>
             </div>
           </div>
         </div>
@@ -36,7 +36,7 @@ export function ProductAbout() {
             alt="Man Kup engineering" 
             fill 
             className="object-cover hover:scale-105 transition-all duration-1000"
-            data-ai-hint="luxury metal engineering"
+            data-ai-hint="luxury metal"
           />
         </div>
       </div>
@@ -50,7 +50,7 @@ export function Merchandise() {
       <div className="flex flex-col md:flex-row justify-between items-end mb-32 gap-12">
         <div>
           <h2 className="font-headline text-8xl font-black uppercase tracking-tighter mb-6 text-white text-glow">The Armory</h2>
-          <p className="text-white font-body tracking-[0.5em] uppercase text-[12px] font-black opacity-100">Accessories & Apparel</p>
+          <p className="text-white font-body tracking-[0.5em] uppercase text-[12px] font-black">Accessories & Apparel</p>
         </div>
         <Button variant="link" className="text-white font-body uppercase tracking-[0.4em] text-[11px] hover:opacity-80 font-black border-b-2 border-white pb-2">Full Catalog</Button>
       </div>
@@ -64,11 +64,11 @@ export function Merchandise() {
                 alt="Merchandise" 
                 fill 
                 className="object-cover group-hover:scale-110 transition-all duration-1000 grayscale group-hover:grayscale-0"
-                data-ai-hint="branded premium apparel"
+                data-ai-hint="premium apparel"
               />
             </div>
             <h4 className="font-headline text-3xl font-black uppercase tracking-tight text-white mb-3">Tactical Carrier {i}</h4>
-            <p className="text-white font-body text-lg font-black opacity-100">$49.00</p>
+            <p className="text-white font-body text-lg font-black">$49.00</p>
           </div>
         ))}
       </div>
@@ -94,7 +94,7 @@ export function Reviews() {
                 ))}
               </div>
               <p className="font-body text-2xl italic text-white leading-relaxed mb-12 font-black">"{review.text}"</p>
-              <h5 className="font-headline text-lg font-black uppercase tracking-[0.4em] text-white opacity-100">{review.name}</h5>
+              <h5 className="font-headline text-lg font-black uppercase tracking-[0.4em] text-white">{review.name}</h5>
             </CardContent>
           </Card>
         ))}
@@ -118,7 +118,7 @@ export function FAQ() {
               <AccordionTrigger className="font-headline text-4xl py-16 hover:no-underline uppercase tracking-tight text-white transition-all hover:pl-6">
                 {item.q}
               </AccordionTrigger>
-              <AccordionContent className="font-body text-white leading-relaxed pb-16 text-2xl font-black opacity-100">
+              <AccordionContent className="font-body text-white leading-relaxed pb-16 text-2xl font-black">
                 {item.a}
               </AccordionContent>
             </AccordionItem>
@@ -135,7 +135,7 @@ export function Footer() {
       <div className="grid md:grid-cols-4 gap-24 mb-40">
         <div className="md:col-span-1">
           <Logo className="h-16 w-auto mb-12" />
-          <p className="font-body text-lg text-white leading-relaxed max-w-xs font-black opacity-100">
+          <p className="font-body text-lg text-white leading-relaxed max-w-xs font-black">
             Premium vessels for the elite. Engineered in California. Deployed worldwide.
           </p>
         </div>
@@ -173,8 +173,8 @@ export function Footer() {
       </div>
       
       <div className="pt-20 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-12">
-        <p className="font-body text-[11px] uppercase tracking-[0.4em] text-white font-black opacity-100">© 2024 MAN KUP IMMERSE. ABSOLUTE PERFORMANCE.</p>
-        <div className="flex gap-16 text-[11px] uppercase tracking-[0.4em] text-white font-black opacity-100">
+        <p className="font-body text-[11px] uppercase tracking-[0.4em] text-white font-black">© 2024 MAN KUP IMMERSE. ABSOLUTE PERFORMANCE.</p>
+        <div className="flex gap-16 text-[11px] uppercase tracking-[0.4em] text-white font-black">
           <a href="#" className="hover:opacity-100 transition-all">Protocol</a>
           <a href="#" className="hover:opacity-100 transition-all">Cookies</a>
         </div>
