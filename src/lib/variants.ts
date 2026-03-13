@@ -15,7 +15,7 @@ export const VARIANTS: CupVariant[] = [
     name: 'MAN KUP',
     subtitle: 'Genesis',
     description: 'The very 1st Man Kup and the very first Kup of its kind. Engineering excellence meets bold design in every sip.',
-    backgroundImage: 'https://i.ibb.co/C5fBqXy/mankup.webp', // Direct WebP link derived from your provided ImgBB source
+    backgroundImage: 'https://i.ibb.co/C5fBqXy/mankup.webp', 
     accentColor: '#F2F2F2',
   },
   {
