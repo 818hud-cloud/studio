@@ -32,22 +32,23 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
+    stiffness: 60,
+    damping: 20,
     restDelta: 0.001
   });
 
-  // Background animations for static images
-  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.6]);
-  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "30%"]);
-  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.2)"]);
-  const textOpacity = useTransform(smoothProgress, [0, 0.15], [1, 0]);
-  const textY = useTransform(smoothProgress, [0, 0.15], [0, -50]);
+  // Dramatic background animations for static images
+  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.5]);
+  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "25%"]);
+  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.3)"]);
+  
+  const textOpacity = useTransform(smoothProgress, [0, 0.2], [1, 0]);
+  const textY = useTransform(smoothProgress, [0, 0.2], [0, -100]);
 
-  // Frame calculation for sequence variants
+  // Frame calculation for sequence variants (locked to 24 frames)
   const [currentFrame, setCurrentFrame] = useState(1);
   useEffect(() => {
-    if (!isMounted || !variant.sequencePattern || !variant.frameCount) return;
+    if (!isMounted || !variant.sequencePattern) return;
     
     const unsubscribe = smoothProgress.on("change", (v) => {
       const frameCount = variant.frameCount || 24;
@@ -61,7 +62,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
 
   // Canvas drawing logic for sequences
   useEffect(() => {
-    if (!isMounted || !variant.sequencePattern || !variant.frameCount) return;
+    if (!isMounted || !variant.sequencePattern) return;
     
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -93,12 +94,12 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     drawFrame(currentFrame);
   }, [variant, currentFrame, isMounted]);
 
+  // If not mounted, render a placeholder to avoid hydration mismatch
+  if (!isMounted) return <div className="parallax-container relative bg-black" />;
+
   return (
     <div ref={containerRef} className="parallax-container relative">
-      <div className={cn(
-        "parallax-hero flex items-center px-8 md:px-24 transition-opacity duration-1000",
-        isMounted ? "opacity-100" : "opacity-0"
-      )}>
+      <div className="parallax-hero flex items-center px-8 md:px-24">
         <div className="absolute inset-0 z-0 overflow-hidden bg-black">
           {variant.sequencePattern ? (
             <motion.div 
