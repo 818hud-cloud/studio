@@ -5,6 +5,7 @@ import { CupVariant } from '@/lib/variants';
 import { Button } from '@/components/ui/button';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 
 interface ParallaxHeroProps {
   variant: CupVariant;
@@ -23,7 +24,6 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     const handleScroll = () => {
       const scrollY = window.scrollY;
       const windowHeight = window.innerHeight;
-      // We base progress on 3 viewport heights of scrolling
       const totalScrollDistance = windowHeight * 3; 
       const progress = Math.min(Math.max(scrollY / totalScrollDistance, 0), 1);
       setScrollProgress(progress);
@@ -109,15 +109,20 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
                 exit={{ opacity: 0 }}
                 transition={{ duration: 1 }}
               >
-                <img 
-                  src={variant.backgroundImage} 
-                  alt={variant.name}
-                  className="w-full h-full object-cover transition-transform duration-100 ease-out"
-                  style={{
-                    transform: `scale(${1 + scrollProgress * 0.2}) translateY(${scrollProgress * 20}px)`,
-                    filter: `brightness(${1 - scrollProgress * 0.4})`
-                  }}
-                />
+                {variant.backgroundImage && (
+                  <Image 
+                    src={variant.backgroundImage} 
+                    alt={variant.name}
+                    fill
+                    priority
+                    unoptimized
+                    className="object-cover transition-transform duration-100 ease-out"
+                    style={{
+                      transform: `scale(${1 + scrollProgress * 0.2}) translateY(${scrollProgress * 20}px)`,
+                      filter: `brightness(${1 - scrollProgress * 0.4})`
+                    }}
+                  />
+                )}
               </motion.div>
             </AnimatePresence>
           )}
