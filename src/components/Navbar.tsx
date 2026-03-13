@@ -36,8 +36,8 @@ export function Navbar() {
 
   return (
     <nav className={cn(
-      "fixed top-0 left-0 right-0 z-50 transition-all duration-700 py-8 px-12 md:px-24 flex items-center justify-between",
-      isScrolled ? "bg-black/90 backdrop-blur-2xl py-6 border-b border-white/10" : "bg-transparent"
+      "fixed top-0 left-0 right-0 z-50 transition-all duration-700 py-8 px-12 md:px-24 flex items-center justify-between bg-transparent",
+      isScrolled ? "py-6" : "py-8"
     )}>
       <div className="flex items-center gap-4">
         <Logo className="h-10 md:h-12 w-auto" />
