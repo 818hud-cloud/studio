@@ -25,7 +25,7 @@ export function Loader({ onFinish }: { onFinish: () => void }) {
   return (
     <div className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center p-8 transition-opacity duration-1000">
       <div className="mb-12 text-center flex flex-col items-center">
-        <Logo className="h-20 md:h-24 w-auto mb-8 animate-pulse" />
+        <Logo className="h-16 md:h-20 w-auto mb-8 animate-pulse" />
         <p className="text-white font-body tracking-[0.5em] text-[12px] uppercase font-black">Engineering the Future</p>
       </div>
       

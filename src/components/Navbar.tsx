@@ -53,7 +53,7 @@ export function Navbar() {
             href={link.href}
             className={cn(
               "text-[11px] font-body uppercase tracking-[0.3em] transition-all hover:text-white hover:scale-110",
-              activeSection === link.href.substring(1) ? "text-white font-black" : "text-white font-bold opacity-70"
+              activeSection === link.href.substring(1) ? "text-white font-black" : "text-white font-bold"
             )}
           >
             {link.label}
