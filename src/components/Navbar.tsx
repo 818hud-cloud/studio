@@ -13,13 +13,10 @@ const NAV_LINKS = [
 ];
 
 export function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-      
       const sections = NAV_LINKS.map(link => link.href.substring(1));
       for (const section of sections.reverse()) {
         const element = document.getElementById(section);
@@ -35,10 +32,7 @@ export function Navbar() {
   }, []);
 
   return (
-    <nav className={cn(
-      "fixed top-0 left-0 right-0 z-50 transition-all duration-700 py-8 px-12 md:px-24 flex items-center justify-between bg-transparent",
-      isScrolled ? "py-6" : "py-8"
-    )}>
+    <nav className="fixed top-0 left-0 right-0 z-50 transition-all duration-700 py-8 px-12 md:px-24 flex items-center justify-between bg-transparent">
       <div className="flex items-center gap-4">
         <Logo className="h-10 md:h-12 w-auto" />
       </div>
@@ -50,7 +44,7 @@ export function Navbar() {
             href={link.href}
             className={cn(
               "text-[12px] font-body uppercase tracking-[0.4em] transition-all hover:text-white hover:scale-110",
-              activeSection === link.href.substring(1) ? "text-white font-black text-glow" : "text-white/60 font-bold"
+              activeSection === link.href.substring(1) ? "text-white font-black text-glow" : "text-white font-bold"
             )}
           >
             {link.label}
@@ -59,10 +53,10 @@ export function Navbar() {
       </div>
 
       <div className="flex items-center gap-8">
-        <Button variant="outline" className="hidden sm:flex rounded-full border-2 border-white text-white font-black uppercase tracking-[0.3em] px-8 text-[10px] hover:bg-white hover:text-black">
-          Login
+        <Button variant="outline" className="hidden sm:flex rounded-full border-2 border-white text-white font-black uppercase tracking-[0.3em] px-8 text-[10px] hover:bg-white hover:text-black bg-transparent">
+          Account
         </Button>
-        <Button variant="outline" className="md:hidden rounded-full px-6 py-6 text-[10px] tracking-widest uppercase border-white/20 text-white font-black">
+        <Button variant="outline" className="md:hidden rounded-full px-6 py-6 text-[10px] tracking-widest uppercase border-white text-white font-black bg-transparent">
           Menu
         </Button>
       </div>
