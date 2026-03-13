@@ -7,9 +7,9 @@ export function Logo({ className = "h-8 w-auto" }: { className?: string }) {
       <Image 
         src="https://i.ibb.co/996kPH9N/Whisk-imz5umnhdjykz2m10ymmjwotgtmwqtl2izyx0co.png"
         alt="Man Kup Logo"
-        width={150}
-        height={50}
-        className="object-contain h-full w-auto"
+        width={200}
+        height={60}
+        className="object-contain h-full w-auto brightness-0 invert"
         priority
       />
     </div>
