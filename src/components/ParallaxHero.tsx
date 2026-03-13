@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
 import Image from 'next/image';
-import { cn } from '@/lib/utils';
 
 interface ParallaxHeroProps {
   variant: CupVariant;
@@ -21,11 +20,12 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   const [isMounted, setIsMounted] = useState(false);
   const imagesCache = useRef<Map<number, HTMLImageElement>>(new Map());
 
-  // Prevent hydration errors by ensuring animations only run on client
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
+  // Initialize useScroll with target ref. 
+  // Framer Motion handles null refs during hydration if the ref is attached to the element correctly.
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"]
@@ -33,19 +33,19 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
 
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 60,
-    damping: 20,
+    damping: 30,
     restDelta: 0.001
   });
 
   // Dramatic background animations for static images
-  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.5]);
-  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "25%"]);
-  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.3)"]);
+  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.4]);
+  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "20%"]);
+  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.2)"]);
   
-  const textOpacity = useTransform(smoothProgress, [0, 0.2], [1, 0]);
-  const textY = useTransform(smoothProgress, [0, 0.2], [0, -100]);
+  const textOpacity = useTransform(smoothProgress, [0, 0.15], [1, 0]);
+  const textY = useTransform(smoothProgress, [0, 0.15], [0, -50]);
 
-  // Frame calculation for sequence variants (locked to 24 frames)
+  // Frame calculation for sequence variants
   const [currentFrame, setCurrentFrame] = useState(1);
   useEffect(() => {
     if (!isMounted || !variant.sequencePattern) return;
@@ -94,9 +94,6 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     drawFrame(currentFrame);
   }, [variant, currentFrame, isMounted]);
 
-  // If not mounted, render a placeholder to avoid hydration mismatch
-  if (!isMounted) return <div className="parallax-container relative bg-black" />;
-
   return (
     <div ref={containerRef} className="parallax-container relative">
       <div className="parallax-hero flex items-center px-8 md:px-24">
@@ -123,9 +120,9 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
                 exit={{ opacity: 0 }}
                 transition={{ duration: 1.2, ease: "easeInOut" }}
                 style={{ 
-                  scale: bgScale, 
-                  y: bgY,
-                  filter: bgBrightness
+                  scale: isMounted ? bgScale : 1, 
+                  y: isMounted ? bgY : "0%",
+                  filter: isMounted ? bgBrightness : "brightness(1)"
                 }}
               >
                 {variant.backgroundImage && (
@@ -146,7 +143,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
 
         <motion.div 
           className="relative z-10 max-w-xl"
-          style={{ opacity: textOpacity, y: textY }}
+          style={{ opacity: isMounted ? textOpacity : 1, y: isMounted ? textY : 0 }}
         >
           <motion.div
             key={variant.id}
@@ -205,7 +202,7 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
 
         <motion.div 
           className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3"
-          style={{ opacity: textOpacity }}
+          style={{ opacity: isMounted ? textOpacity : 1 }}
         >
           <div className="w-px h-16 bg-gradient-to-b from-primary to-transparent animate-pulse" />
           <span className="text-[9px] uppercase tracking-[0.6em] font-body text-white/50">Scroll To Explore</span>
