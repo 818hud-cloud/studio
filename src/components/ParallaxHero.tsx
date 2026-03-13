@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 interface ParallaxHeroProps {
   variant: CupVariant;
@@ -15,12 +16,13 @@ interface ParallaxHeroProps {
 }
 
 export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: ParallaxHeroProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isMounted, setIsMounted] = useState(false);
   const imagesCache = useRef<Map<number, HTMLImageElement>>(new Map());
 
   // Framer Motion Scroll tracking
+  // We offset the target so the progress tracks exactly while the container is in view
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"]
@@ -28,17 +30,18 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
 
   // Smoothed progress for cinematic feel
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
+    stiffness: 80,
+    damping: 25,
     restDelta: 0.001
   });
 
   // Dramatic transform effects for background visuals
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.3]);
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
-  const bgBrightness = useTransform(scrollYProgress, [0, 0.8], ["brightness(1)", "brightness(0.3)"]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
-  const textY = useTransform(scrollYProgress, [0, 0.3], [0, -50]);
+  // Increased scaling and movement for the static Genesis image
+  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.25]);
+  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "20%"]);
+  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.3)"]);
+  const textOpacity = useTransform(smoothProgress, [0, 0.3], [1, 0]);
+  const textY = useTransform(smoothProgress, [0, 0.3], [0, -60]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -90,11 +93,12 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     drawFrame(currentFrame);
   }, [variant, currentFrame, isMounted]);
 
-  if (!isMounted) return <div className="h-screen bg-black" />;
-
   return (
     <div ref={containerRef} className="parallax-container relative">
-      <div className="parallax-hero flex items-center px-8 md:px-24">
+      <div className={cn(
+        "parallax-hero flex items-center px-8 md:px-24 transition-opacity duration-1000",
+        isMounted ? "opacity-100" : "opacity-0"
+      )}>
         <div className="absolute inset-0 z-0 overflow-hidden bg-black">
           {variant.sequencePattern ? (
             <motion.div 
