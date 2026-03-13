@@ -21,11 +21,11 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   const [isMounted, setIsMounted] = useState(false);
   const imagesCache = useRef<Map<number, HTMLImageElement>>(new Map());
 
+  // Wait for mounting to avoid hydration errors with useScroll targets
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  // UseScroll with safe initialization
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"]
@@ -37,24 +37,26 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     restDelta: 0.001
   });
 
-  // Background animations for static images
+  // Background animations for static images (Variant 1 and 3)
   const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.3]);
   const bgY = useTransform(smoothProgress, [0, 1], ["0%", "15%"]);
-  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.3)"]);
-  const textOpacity = useTransform(smoothProgress, [0, 0.3], [1, 0]);
-  const textY = useTransform(smoothProgress, [0, 0.3], [0, -60]);
+  const bgBrightness = useTransform(smoothProgress, [0, 0.8], ["brightness(1)", "brightness(0.35)"]);
+  const textOpacity = useTransform(smoothProgress, [0, 0.25], [1, 0]);
+  const textY = useTransform(smoothProgress, [0, 0.25], [0, -60]);
 
-  // Frame calculation for sequence variants
+  // Frame calculation for sequence variants (Variant 2)
   const [currentFrame, setCurrentFrame] = useState(1);
   useEffect(() => {
+    if (!variant.sequencePattern || !variant.frameCount) return;
+    
     const unsubscribe = smoothProgress.on("change", (v) => {
-      if (variant.frameCount) {
-        const frame = Math.floor(v * (variant.frameCount - 1)) + 1;
+      const frame = Math.floor(v * (variant.frameCount! - 1)) + 1;
+      if (frame !== currentFrame) {
         setCurrentFrame(frame);
       }
     });
     return () => unsubscribe();
-  }, [smoothProgress, variant.frameCount]);
+  }, [smoothProgress, variant.sequencePattern, variant.frameCount, currentFrame]);
 
   // Draw logic for Canvas-based sequence variants
   useEffect(() => {
