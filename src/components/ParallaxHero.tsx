@@ -5,7 +5,6 @@ import { CupVariant } from '@/lib/variants';
 import { Button } from '@/components/ui/button';
 import { ChevronUp, ChevronDown, Loader2 } from 'lucide-react';
 import { motion, useScroll, useSpring, useTransform, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
 
 interface ParallaxHeroProps {
   variant: CupVariant;
@@ -17,18 +16,13 @@ interface ParallaxHeroProps {
 export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: ParallaxHeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [hasHydrated, setHasHydrated] = useState(false);
   const [isPreloading, setIsPreloading] = useState(true);
   const [images, setImages] = useState<HTMLImageElement[]>([]);
   const lastDrawnIndex = useRef<number>(-1);
 
-  useEffect(() => {
-    setHasHydrated(true);
-  }, []);
-
-  // High-performance scroll tracking initialized ONLY after hydration to avoid target ref errors
+  // High-performance scroll tracking
   const { scrollYProgress } = useScroll({
-    target: hasHydrated ? containerRef : undefined,
+    target: containerRef,
     offset: ["start start", "end start"]
   });
 
@@ -41,13 +35,30 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
   const contentOpacity = useTransform(smoothProgress, [0, 0.15, 0.85, 1], [1, 1, 1, 0]);
   const contentY = useTransform(smoothProgress, [0, 1], [0, -30]);
 
+  // Debug scroll progress
+  useEffect(() => {
+    const unsubscribe = scrollYProgress.on('change', (latest) => {
+      console.log(`[${variant.name}] scrollYProgress changed:`, latest);
+    });
+    return () => unsubscribe();
+  }, [scrollYProgress, variant.name]);
+
   // Preloading logic with sanitization to skip broken frames
   useEffect(() => {
-    if (variant.id === '01') {
-      setIsPreloading(false);
-      return;
+    console.log(`[${variant.name}] Starting to preload ${variant.frames.length} frames`);
+    
+    // Clear previous images immediately when variant changes
+    setImages([]);
+    lastDrawnIndex.current = -1;
+    
+    // Clear the canvas
+    if (canvasRef.current) {
+      const ctx = canvasRef.current.getContext('2d');
+      if (ctx) {
+        ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+      }
     }
-
+    
     setIsPreloading(true);
     const loadedImages: HTMLImageElement[] = [];
 
@@ -56,14 +67,21 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
         return new Promise<HTMLImageElement | null>((resolve) => {
           const img = new window.Image();
           img.src = src;
-          img.onload = () => resolve(img);
-          img.onerror = () => resolve(null); // Safely handle broken frames
+          img.onload = () => {
+            console.log(`[${variant.name}] Frame ${index} loaded: ${src.substring(0, 50)}...`);
+            resolve(img);
+          };
+          img.onerror = (e) => {
+            console.error(`[${variant.name}] Frame ${index} failed to load: ${src}`, e);
+            resolve(null);
+          };
         });
       });
 
       const results = await Promise.all(framePromises);
       const validImages = results.filter((img): img is HTMLImageElement => img !== null);
       
+      console.log(`[${variant.name}] Preloading complete: ${validImages.length}/${variant.frames.length} frames loaded successfully`);
       setImages(validImages);
       setIsPreloading(false);
       lastDrawnIndex.current = -1; // Reset for new variant
@@ -74,18 +92,32 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
 
   // Canvas drawing logic with Frame Buffering to prevent flickers
   useEffect(() => {
-    if (variant.id === '01' || isPreloading || !canvasRef.current || images.length === 0) return;
+    if (isPreloading || !canvasRef.current || images.length === 0) return;
 
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
+    console.log(`[${variant.name}] Canvas animation initialized with ${images.length} frames`);
+    
+    // Clear canvas before starting new animation
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    let isActive = true;
+
     const render = () => {
+      if (!isActive || images.length === 0) return;
+      
       const progress = smoothProgress.get();
       const frameIndex = Math.min(
         images.length - 1,
         Math.floor(progress * images.length)
       );
+
+      // Debug logging
+      if (frameIndex !== lastDrawnIndex.current) {
+        console.log(`[${variant.name}] Progress: ${progress.toFixed(3)}, Frame: ${frameIndex}/${images.length - 1}`);
+      }
 
       // Only draw if index changed to save GPU cycles
       if (frameIndex !== lastDrawnIndex.current) {
@@ -101,7 +133,8 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
           const x = (canvasWidth - newWidth) / 2;
           const y = (canvasHeight - newHeight) / 2;
 
-          // No clearRect used here to prevent "black/blue flicker" - we overwrite instead
+          // Clear and draw to prevent mixed frames
+          ctx.clearRect(0, 0, canvasWidth, canvasHeight);
           ctx.drawImage(img, x, y, newWidth, newHeight);
           lastDrawnIndex.current = frameIndex;
         }
@@ -110,7 +143,12 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     };
 
     const animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      isActive = false;
+      cancelAnimationFrame(animId);
+      // Clear canvas when unmounting
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
   }, [variant, isPreloading, images, smoothProgress]);
 
   useEffect(() => {
@@ -125,30 +163,15 @@ export function ParallaxHero({ variant, onPrev, onNext, isLoadingVariant }: Para
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  if (!hasHydrated) return null;
-
   return (
     <div ref={containerRef} className="relative w-full h-[300vh] bg-black">
       <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
         
         {/* Immersive Background Layer */}
-        {variant.id === '01' ? (
-          <div className="absolute inset-0 z-0">
-            <Image 
-              src={variant.frames[0]}
-              alt={variant.name}
-              fill
-              className="object-cover opacity-80"
-              priority
-              unoptimized
-            />
-          </div>
-        ) : (
-          <canvas 
-            ref={canvasRef}
-            className="absolute inset-0 z-0 w-full h-full object-cover"
-          />
-        )}
+        <canvas 
+          ref={canvasRef}
+          className="absolute inset-0 z-0 w-full h-full object-cover"
+        />
 
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/30 z-[1]" />
 
