@@ -5,12 +5,14 @@ import { Navbar } from '@/components/Navbar';
 import { ParallaxHero } from '@/components/ParallaxHero';
 import { Loader } from '@/components/Loader';
 import { ProductAbout, Merchandise, Reviews, FAQ, Footer } from '@/components/Sections';
+import { SponsorLogos } from '@/components/SponsorLogos';
+import { ManKupLogo } from '@/components/ManKupLogo';
 import { VARIANTS } from '@/lib/variants';
 import { Button } from '@/components/ui/button';
 
 export default function Home() {
   const [isInitialLoading, setIsInitialLoading] = useState(true);
-  const [variantIndex, setVariantIndex] = useState(0);
+  const [variantIndex, setVariantIndex] = useState(1); // Start with Lakers variant (index 1)
   const [isLoadingVariant, setIsLoadingVariant] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -46,9 +48,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen relative bg-black selection:bg-white selection:text-black">
-      <Navbar />
-      
-      {/* Scroll-tracked Scrubber Hero */}
+      {/* Fixed Background Hero */}
       <ParallaxHero 
         variant={currentVariant} 
         onPrev={handlePrev} 
@@ -56,14 +56,26 @@ export default function Home() {
         isLoadingVariant={isLoadingVariant}
       />
       
-      <div className="relative z-30">
+      {/* Navigation - Fixed z-index above background */}
+      <div className="relative z-40">
+        <Navbar />
+      </div>
+      
+      {/* Main Content - Scrolls over background */}
+      <div className="relative z-20">
+        {/* Spacer to account for fixed hero height */}
+        <div className="h-screen" />
+        
+        {/* Sponsor Logos Section */}
+        <SponsorLogos />
+        
         <ProductAbout />
         <Merchandise />
         <Reviews />
         <FAQ />
         
         {/* High-Impact CTA */}
-        <section className="py-60 px-12 md:px-24 text-center bg-black border-t border-white/20">
+        <section className="py-60 px-12 md:px-24 text-center bg-transparent border-t border-white/20">
           <h2 className="font-headline text-8xl md:text-[12rem] font-black uppercase tracking-tighter mb-16 text-white text-glow">
             Own the Future.
           </h2>

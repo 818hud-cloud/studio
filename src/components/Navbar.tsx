@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Logo } from '@/components/Logo';
+import { ManKupLogo } from '@/components/ManKupLogo';
 
 const NAV_LINKS = [
   { label: 'Genesis', href: '#man-kups' },
@@ -34,7 +34,7 @@ export function Navbar() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-[60] py-8 px-12 md:px-24 flex items-center justify-between bg-transparent border-none">
       <div className="flex items-center gap-4">
-        <Logo className="h-10 md:h-12 w-auto" />
+        <ManKupLogo size="sm" className="transform hover:scale-105 transition-transform duration-300" />
       </div>
 
       <div className="hidden md:flex items-center gap-12">
